@@ -110,6 +110,11 @@ body.vs-next > main            { padding: 0; min-height: auto; box-shadow: none;
     font-size: 14px; font-weight: 600;
     color: var(--vs-text); white-space: nowrap;
 }
+/* Name + Versionsnummer untereinander (header_next.php). Frueher als
+   style-Attribut - das schlug die Handy-Regel .vs-context{display:none}
+   und schob den Export-Knopf aus dem Bild (Testinstanz 27.11., 4.9.6) */
+.vs-context-stapel { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.vs-context-version { font-size: 10px; font-weight: 400; color: var(--vs-text-muted); }
 
 .vs-search {
     flex: 1; max-width: 300px;

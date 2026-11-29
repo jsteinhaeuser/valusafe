@@ -2,7 +2,7 @@
 /**
  * changelog_data.php — Auslieferungsfassung
  *
- * Erzeugt am 26.11.2026 12:24 von bin/changelog_export.php.
+ * Erzeugt am 29.11.2026 11:06 von bin/changelog_export.php.
  * NICHT von Hand aendern — Aenderungen gehoeren in die Projektchronik,
  * aus der diese Datei bei jedem Paketbau neu entsteht.
  *
@@ -12,6 +12,24 @@
  */
 
 return [
+    [
+        'version' => '4.9.6',
+        'date' => '2026-11-29',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Sicherheit: Die Seiten Aktivitäts-Log und System-Logs übernahmen Filterangaben aus der Adresse ungeprüft in die Seite. Über einen präparierten Link ließ sich so fremdes Skript im angemeldeten Browser ausführen. Die Angaben werden jetzt geprüft und sicher ausgegeben.',
+                'text_en' => 'Security: the activity log and system log pages copied filter values from the address into the page without checking them. A crafted link could thereby run foreign script in the signed-in browser. The values are now checked and safely escaped.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Handy: Auf schmalen Bildschirmen (etwa 320 bis 390 Pixel) ragte die obere Leiste über den Rand hinaus, der Export-Knopf war abgeschnitten. Name und Versionsnummer werden dort jetzt wie vorgesehen ausgeblendet, Suche, Profil und Export passen wieder in die Zeile. (Die Änderung am Knopf „Schnellerfassung“ in 4.9.5 betraf diese Leiste nicht – der Knopf ist auf dem Handy ohnehin ausgeblendet.)',
+                'text_en' => 'Phone: on narrow screens (around 320 to 390 pixels) the top bar ran past the edge and the export button was cut off. Name and version number are now hidden there as intended, so search, profile and export fit on one line again. (The change to the “Quick entry” button in 4.9.5 did not affect this bar – the button is hidden on phones anyway.)'
+            ]
+        ]
+    ],
     [
         'version' => '4.9.5',
         'date' => '2026-11-26',
@@ -111,48 +129,6 @@ return [
                 'public' => true,
                 'text' => 'Docker: Der Container spielt Datenbank-Migrationen jetzt bei jedem Start selbst ein. Bisher musste nach einem neuen Image die Datenbank-Aktualisierung von Hand gestartet werden, obwohl die Hinweise zu Version 4.8 anderes sagten. Schlägt eine Migration fehl, startet der Container nicht und meldet den Fehler im Protokoll. Ausnahme: Auf Installationen von vor dem 26.09.2026, auf denen nie eine Migration lief, führt der Container nichts aus und zeigt eine Warnung; das weitere Vorgehen beschreibt die Docker-Anleitung (Abschnitt 10).',
                 'text_en' => 'Docker: the container now applies database migrations itself every time it starts. Until now the database update had to be started by hand after a new image, although the notes for version 4.8 said otherwise. If a migration fails, the container does not start and reports the error in its log. Exception: on installations set up before 26 September 2026 on which no migration ever ran, the container applies nothing and shows a warning; the Docker guide (section 10) explains what to do.'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.1',
-        'date' => '2026-11-09',
-        'entries' => [
-            [
-                'type' => 'feature',
-                'public' => true,
-                'text' => 'CDs und LPs: Die Barcode-Suche findet jetzt auch Musik über MusicBrainz – mit Künstler, Titel, Erscheinungsjahr und Cover.',
-                'text_en' => 'CDs and LPs: the barcode lookup now also finds music via MusicBrainz, with artist, title, release year and cover.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'iPhone im Hochformat: Die untere Navigation war versehentlich ausgeblendet. Sie erscheint jetzt auf allen Seiten, „Mehr“ öffnet das vollständige Menü mit Abmelden.',
-                'text_en' => 'iPhone in portrait: the bottom navigation was hidden by mistake. It now appears on every page, and “More” opens the full menu including logout.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'iPhone im Querformat: Die Icon-Leiste lässt sich scrollen, die unteren Einträge wie Abmelden sind wieder erreichbar.',
-                'text_en' => 'iPhone in landscape: the icon bar now scrolls, so the lower entries such as logout can be reached again.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Installation: Die Schutzdateien für die Ordner „upload“ und „documents“ fehlten im Installationspaket. Wer aus dem Paket installiert hat, sollte sie von Hand ergänzen (siehe Release-Hinweise).',
-                'text_en' => 'Installation: the protection files for the “upload” and “documents” folders were missing from the installation package. If you installed from the package, please add them by hand (see the release notes).'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Installation: Die .htaccess-Dateien funktionieren jetzt auch auf Apache 2.4 ohne mod_php und ohne mod_access_compat (z. B. Synology Web Station) und hinter einem vorgeschalteten Proxy. Bisher antwortete die Anwendung dort mit Fehler 500.',
-                'text_en' => 'Installation: the .htaccess files now also work on Apache 2.4 without mod_php and mod_access_compat (e.g. Synology Web Station) and behind a reverse proxy. Until now the application answered with error 500 there.'
-            ],
-            [
-                'type' => 'feature',
-                'public' => true,
-                'text' => 'Datenschutz: Die Erklärung nennt jetzt die Verzeichnisse, die beim Nachschlagen von Barcode oder ISBN angefragt werden.',
-                'text_en' => 'Privacy: the privacy policy now names the directories that are queried when you look up a barcode or ISBN.'
             ],
             [
                 'type' => 'feature',

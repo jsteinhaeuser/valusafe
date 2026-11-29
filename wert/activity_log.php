@@ -19,10 +19,16 @@ $filterUser = filter_var($_GET['user'] ?? '', FILTER_VALIDATE_INT);
 if (!$isLogAdmin) {
     $filterUser = (int)($_SESSION['user_id'] ?? 0);
 }
-$filterAction = $_GET['action'] ?? '';
-$filterTable = $_GET['table'] ?? '';
-$filterDateFrom = $_GET['date_from'] ?? '';
-$filterDateTo = $_GET['date_to'] ?? '';
+// Nur erwartete Formen annehmen: die Werte stehen spaeter in den
+// Blaetter-Links. Bis ValuSafe 4.9.5 / Valu-Basic 2.9.3 standen sie dort
+// roh - ein Link mit date_from=..."><img onerror=...> fuehrte Skript aus
+// (Semgrep-Fund 27.11.2026, reflektiertes XSS).
+$vsFilterWort  = fn($w) => (is_string($w) && preg_match('/^[a-z_]{1,50}$/', $w)) ? $w : '';
+$vsFilterDatum = fn($d) => (is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) ? $d : '';
+$filterAction = $vsFilterWort($_GET['action'] ?? '');
+$filterTable = $vsFilterWort($_GET['table'] ?? '');
+$filterDateFrom = $vsFilterDatum($_GET['date_from'] ?? '');
+$filterDateTo = $vsFilterDatum($_GET['date_to'] ?? '');
 
 // SQL Query aufbauen
 $sql = "SELECT al.*, u.username 
@@ -467,10 +473,17 @@ include 'header_next_page.php';
 </div>
 
 <!-- Pagination -->
+<?php
+// Blaetter-Links: Werte per http_build_query kodiert, als Attribut escaped
+$vsBlaetterLink = fn(int $p) => htmlspecialchars('?' . http_build_query(array_filter([
+    'page' => $p, 'user' => $filterUser ?: null, 'action' => $filterAction,
+    'table' => $filterTable, 'date_from' => $filterDateFrom, 'date_to' => $filterDateTo,
+], fn($v) => $v !== null && $v !== '')), ENT_QUOTES, 'UTF-8');
+?>
 <?php if ($totalPages > 1): ?>
     <div class="pagination">
         <?php if ($page > 1): ?>
-            <a href="?page=<?php echo ($page - 1); ?><?php echo $filterUser ? '&user=' . $filterUser : ''; ?><?php echo $filterAction ? '&action=' . $filterAction : ''; ?><?php echo $filterTable ? '&table=' . $filterTable : ''; ?><?php echo $filterDateFrom ? '&date_from=' . $filterDateFrom : ''; ?><?php echo $filterDateTo ? '&date_to=' . $filterDateTo : ''; ?>">
+            <a href="<?php echo $vsBlaetterLink($page - 1); ?>">
                 <?php echo t('pagination_prev'); ?>
             </a>
         <?php endif; ?>
@@ -478,7 +491,7 @@ include 'header_next_page.php';
         <span class="current"><?php echo t('export_page'); ?> <?php echo $page; ?> <?php echo t('export_of'); ?> <?php echo $totalPages; ?></span>
         
         <?php if ($page < $totalPages): ?>
-            <a href="?page=<?php echo ($page + 1); ?><?php echo $filterUser ? '&user=' . $filterUser : ''; ?><?php echo $filterAction ? '&action=' . $filterAction : ''; ?><?php echo $filterTable ? '&table=' . $filterTable : ''; ?><?php echo $filterDateFrom ? '&date_from=' . $filterDateFrom : ''; ?><?php echo $filterDateTo ? '&date_to=' . $filterDateTo : ''; ?>">
+            <a href="<?php echo $vsBlaetterLink($page + 1); ?>">
                 <?php echo t('pagination_next'); ?>
             </a>
         <?php endif; ?>

@@ -1,8 +1,13 @@
 # Changelog
 
-All changes that affect users. Generated from the project history on 2026-11-26.
+All changes that affect users. Generated from the project history on 2026-11-29.
 
 Earlier versions (before 4.3.28) are documented in German only: [changelog_vollstaendig.txt](changelog_vollstaendig.txt).
+
+## 4.9.6 — 2026-11-29
+
+- **Fixed:** Security: the activity log and system log pages copied filter values from the address into the page without checking them. A crafted link could thereby run foreign script in the signed-in browser. The values are now checked and safely escaped.
+- **Fixed:** Phone: on narrow screens (around 320 to 390 pixels) the top bar ran past the edge and the export button was cut off. Name and version number are now hidden there as intended, so search, profile and export fit on one line again. (The change to the “Quick entry” button in 4.9.5 did not affect this bar – the button is hidden on phones anyway.)
 
 ## 4.9.5 — 2026-11-26
 

@@ -385,7 +385,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Step 0 → 1: Sprache gesetzt
     if ($action === 'set_lang') {
-        $_SESSION['setup_lang'] = $_POST['lang'] ?? 'de';
+        // nur de/en wie beim GET-Weg oben (steht spaeter in <html lang>)
+        $_SESSION['setup_lang'] = in_array($_POST['lang'] ?? '', ['de', 'en'], true) ? $_POST['lang'] : 'de';
         $lang = $_SESSION['setup_lang'];
         $T = $t[$lang];
         $_SESSION['setup_step'] = 1;

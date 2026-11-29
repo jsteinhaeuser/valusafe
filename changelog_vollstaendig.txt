@@ -2,7 +2,22 @@ ValuSafe — Changelog
 ====================
 
 Alle Änderungen, die Anwenderinnen und Anwender betreffen.
-Erzeugt am 26.11.2026 aus der Projektchronik.
+Erzeugt am 29.11.2026 aus der Projektchronik.
+
+Version 4.9.6   29.11.2026
+--------------------------
+  [Fix] Sicherheit: Die Seiten Aktivitäts-Log und System-Logs übernahmen
+        Filterangaben aus der Adresse ungeprüft in die Seite. Über einen
+        präparierten Link ließ sich so fremdes Skript im angemeldeten
+        Browser ausführen. Die Angaben werden jetzt geprüft und sicher
+        ausgegeben.
+  [Fix] Handy: Auf schmalen Bildschirmen (etwa 320 bis 390 Pixel) ragte die
+        obere Leiste über den Rand hinaus, der Export-Knopf war
+        abgeschnitten. Name und Versionsnummer werden dort jetzt wie
+        vorgesehen ausgeblendet, Suche, Profil und Export passen wieder in die
+        Zeile. (Die Änderung am Knopf „Schnellerfassung“ in 4.9.5 betraf
+        diese Leiste nicht – der Knopf ist auf dem Handy ohnehin
+        ausgeblendet.)
 
 Version 4.9.5   26.11.2026
 --------------------------

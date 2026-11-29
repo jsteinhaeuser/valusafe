@@ -10,8 +10,11 @@ requireBackendAccess();
 $pageTitle = t('syslog_title_extended');
 
 // Tab auswählen
-$activeTab = $_GET['tab'] ?? 'database';
-$source = $_GET['source'] ?? 'db'; // db oder file
+// Nur bekannte Werte: sie stehen unten in Links und im Skript. Bis
+// ValuSafe 4.9.5 / Valu-Basic 2.9.3 roh uebernommen - ?tab=</script><img
+// onerror=...> fuehrte Skript aus (Semgrep-Fund 27.11.2026).
+$activeTab = in_array($_GET['tab'] ?? '', ['activity', 'security'], true) ? $_GET['tab'] : 'database';
+$source = ($_GET['source'] ?? '') === 'file' ? 'file' : 'db'; // db oder file
 
 // Limit
 $limit = intval($_GET['limit'] ?? 50);

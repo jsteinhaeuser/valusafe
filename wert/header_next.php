@@ -193,11 +193,11 @@ $_searchVal = htmlspecialchars($currentFilters['search'] ?? $_GET['search'] ?? '
     <!-- Top Strip -->
     <div class="vs-topstrip">
         <?php // Versionsnummer klein unter dem Namen (4.6.1, Vorschlag Joerg) ?>
-        <span class="vs-context" style="display:inline-flex; flex-direction:column; line-height:1.15;">
+        <span class="vs-context vs-context-stapel">
             <?php echo htmlspecialchars($_appName); ?>
             <?php $_appVersion = function_exists('vsAppVersion') ? vsAppVersion() : ''; ?>
             <?php if ($_appVersion !== ''): ?>
-            <small style="font-size:10px; font-weight:400; color:var(--vs-text-muted);">Ver. <?php echo htmlspecialchars($_appVersion); ?></small>
+            <small class="vs-context-version">Ver. <?php echo htmlspecialchars($_appVersion); ?></small>
             <?php endif; ?>
         </span>
 
