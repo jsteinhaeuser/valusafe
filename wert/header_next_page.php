@@ -131,31 +131,31 @@ $_railActive  = [
         <i class="ti ti-shield-check" aria-hidden="true"></i>
     </a>
     <nav class="vs-rail-nav" aria-label="<?php echo tn('nav_aria_menu', 'Hauptmenü'); ?>">
-        <a class="vs-rail-btn <?php echo $_currentPage === 'index.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'index.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'index.php' ? ' aria-current="page"' : ''; ?>
            href="index.php" title="<?php echo tn('page_overview', 'Übersicht'); ?>">
             <i class="ti ti-layout-cards" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['dashboard.php','stats.php']) ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['dashboard.php','stats.php']) ? 'vs-rail-on' : ''; ?>"<?php echo in_array($_currentPage, ['dashboard.php','stats.php']) ? ' aria-current="page"' : ''; ?>
            href="dashboard.php" title="<?php echo tn('nav_dashboard', 'Dashboard'); ?>">
             <i class="ti ti-chart-pie" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'insurance.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'insurance.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'insurance.php' ? ' aria-current="page"' : ''; ?>
            href="insurance.php" title="<?php echo tn('nav_insurance', 'Versicherungen'); ?>">
             <i class="ti ti-shield" aria-hidden="true"></i>
         </a>
         <?php if (function_exists('hasPermission') && hasPermission('claims_view') && function_exists('vsMigration014Da') && vsMigration014Da()): ?>
-        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['schadenfall.php', 'schadenfall_dokument.php']) ? 'vs-rail-on' : ''; ?>"
-           href="schadenfall.php" title="<?php echo htmlspecialchars(tn('claims_title', 'Schadensfall'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(tn('claims_title', 'Schadensfall'), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $_currentPage === 'schadenfall.php' ? ' aria-current="page"' : ''; ?>>
+        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['schadenfall.php', 'schadenfall_dokument.php']) ? 'vs-rail-on' : ''; ?>"<?php echo in_array($_currentPage, ['schadenfall.php', 'schadenfall_dokument.php']) ? ' aria-current="page"' : ''; ?>
+           href="schadenfall.php" title="<?php echo htmlspecialchars(tn('claims_title', 'Schadensfall'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(tn('claims_title', 'Schadensfall'), ENT_QUOTES, 'UTF-8'); ?>">
             <i class="ti ti-alert-triangle" aria-hidden="true"></i>
         </a>
         <?php endif; ?>
         <?php // Statistik und Galerie nur fuer Admins (Verwaltungsbereich), wie header_next.php ?>
         <?php if ((function_exists('isSuperAdmin') && isSuperAdmin()) || ($_SESSION['role'] ?? '') === 'admin'): ?>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'stats.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'stats.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'stats.php' ? ' aria-current="page"' : ''; ?>
            href="backend/stats.php" title="<?php echo tn('nav_stats', 'Statistiken'); ?>">
             <i class="ti ti-chart-bar" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'gallery.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'gallery.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'gallery.php' ? ' aria-current="page"' : ''; ?>
            href="backend/gallery.php" title="<?php echo tn('nav_gallery', 'Galerie'); ?>">
             <i class="ti ti-photo" aria-hidden="true"></i>
         </a>
@@ -179,7 +179,7 @@ $_railActive  = [
            title="<?php echo htmlspecialchars(tn('nav_help', 'Hilfe & Informationen'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(tn('nav_help', 'Hilfe & Informationen'), ENT_QUOTES, 'UTF-8'); ?>">
             <i class="ti ti-info-circle" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'settings.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'settings.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'settings.php' ? ' aria-current="page"' : ''; ?>
            href="settings.php" title="<?php echo tn('nav_settings', 'Einstellungen'); ?>">
             <i class="ti ti-settings" aria-hidden="true"></i>
         </a>
@@ -196,7 +196,13 @@ $_railActive  = [
         <a href="index.php" class="vs-topstrip-back" aria-label="<?php echo htmlspecialchars(tn('btn_back', 'Zurück'), ENT_QUOTES, 'UTF-8'); ?>" style="color:var(--vs-muted,#64748b);text-decoration:none;display:flex;align-items:center;gap:6px;font-size:13px;">
             <i class="ti ti-arrow-left" aria-hidden="true"></i>
         </a>
+        <?php // Seitentitel als h1 (WCAG 1.3.1/2.4.6, Schritt 3), wie im Verwaltungskopf.
+              // Seiten mit eigener h1 (h1.vs-seitentitel) setzen vorher $vsSeiteHatH1 = true. ?>
+        <?php if (empty($vsSeiteHatH1)): ?>
+        <h1 class="vs-context vs-context-h1"><?php echo htmlspecialchars($_pageTitle); ?></h1>
+        <?php else: ?>
         <span class="vs-context"><?php echo htmlspecialchars($_pageTitle); ?></span>
+        <?php endif; ?>
         <div class="vs-strip-right">
             <?php if (function_exists('canEdit') && canEdit()): ?>
             <a href="add.php" class="vs-add-btn">

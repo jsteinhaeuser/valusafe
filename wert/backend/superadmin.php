@@ -75,6 +75,8 @@ $settings = getSASettings($db);
 
 $breadcrumb = ['SuperAdmin-Einstellungen', '<i class="ti ti-key"></i>', 'System'];
 $vsEigenesMain = false; // kein eigenes <main> - Inhaltsbereich bekommt die main-Rolle (4.4)
+// Seite nur fuer den Betreiber, bewusst deutsch: als lang="de" ausgezeichnet (WCAG 3.1.2, 4.9.9)
+$vsInhaltSprache = 'de';
 require_once 'layout/header_next_page.php';
 ?>
 
@@ -155,13 +157,13 @@ require_once 'layout/header_next_page.php';
 <div class="backend-content">
 
 <?php if ($message): ?>
-    <div class="alert alert-success">
+    <div class="alert alert-success" role="status">
         <?php if ($messageIcon): ?><i class="ti <?php echo $messageIcon; ?>" style="color:var(--vs-success);"></i> <?php endif; ?>
         <?php echo htmlspecialchars($message); ?>
     </div>
 <?php endif; ?>
 <?php if ($error): ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+    <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <div class="sa-warning">
@@ -262,7 +264,7 @@ require_once 'layout/header_next_page.php';
 
 <!-- Cron-Token-Info -->
 <div style="margin-top:32px; background:rgba(255,255,255,0.6); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px;">
-    <h3 style="margin:0 0 12px;">⏱️ Automatisches Backup (Cron-Job)</h3>
+    <h2 class="vs-ohne-linie" style="margin:0 0 12px; font-size:1.25rem;">⏱️ Automatisches Backup (Cron-Job)</h2>
     <p style="color:#555; font-size:14px; margin:0 0 16px;">
         Trage diese URL bei deinem Cron-Dienst (z.&nbsp;B. cron-job.org) ein. Der Token steht als <code>BACKUP_TOKEN</code> in der <code>config.php</code>; der Einrichtungsassistent erzeugt ihn zufällig. Behandle die URL wie ein Passwort – wer sie kennt, kann Sicherungen auslösen.
     </p>

@@ -74,7 +74,7 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
     
     <?php if (isset($error)): ?>
-        <div class="alert alert-danger">
+        <div class="alert alert-danger" role="alert">
             <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Fehler!</strong> <?php echo htmlspecialchars($error); ?>
         </div>
     <?php endif; ?>

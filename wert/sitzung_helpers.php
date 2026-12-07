@@ -27,6 +27,23 @@ function vsSitzungHoechstdauer(): int {
 }
 
 /**
+ * Restzeit der Anmeldung fuer die Warnung vor dem Ablauf (WCAG 2.2.1, 4.9.9).
+ * Zwei Grenzen: Untaetigkeit (SESSION_LIFETIME, laesst sich verlaengern) und
+ * Hoechstdauer seit der Anmeldung (laesst sich nicht verlaengern).
+ * Rueckgabe: ['rest' => Sekunden bis zum Ende, 'verlaengerbar' => bool].
+ */
+function vsSitzungRestzeit(array $sitzung, int $jetzt, int $leerlauf, int $hoechstdauer): array {
+    $letzte = (int)($sitzung['last_activity'] ?? $jetzt);
+    $anmeldung = (int)($sitzung['login_time'] ?? $jetzt);
+    $restLeerlauf = max(0, $leerlauf - ($jetzt - $letzte));
+    $restGesamt   = max(0, $hoechstdauer - ($jetzt - $anmeldung));
+    return [
+        'rest'          => min($restLeerlauf, $restGesamt),
+        'verlaengerbar' => $restLeerlauf < $restGesamt,
+    ];
+}
+
+/**
  * Kennung eines Passwort-Hashes fuer die Sitzung. Nicht der Hash selbst:
  * Sitzungsdateien liegen je nach Hoster in einem gemeinsamen Verzeichnis.
  */

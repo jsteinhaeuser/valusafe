@@ -219,6 +219,7 @@ if (!$versVorschlag && $versicherungen) $versVorschlag = (int)$versicherungen[0]
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $preis = fn($p) => function_exists('formatPriceLocalized') ? formatPriceLocalized((float)$p) : number_format((float)$p, 2, ',', '.') . ' €';
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include __DIR__ . '/header_next_page.php';
 ?>
 <style>

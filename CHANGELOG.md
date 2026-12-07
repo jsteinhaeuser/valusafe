@@ -1,8 +1,25 @@
 # Changelog
 
-All changes that affect users. Generated from the project history on 2026-11-29.
+All changes that affect users. Generated from the project history on 2026-12-07.
 
 Earlier versions (before 4.3.28) are documented in German only: [changelog_vollstaendig.txt](changelog_vollstaendig.txt).
+
+## 4.9.9 — 2026-12-07
+
+- **Fixed:** Accessibility: five minutes before your sign-in ends for inactivity, ValuSafe asks whether you want to stay signed in; typing or clicking on the page keeps you signed in anyway – long forms are no longer lost. Form errors now appear next to the field concerned and are translated, and a mistake while editing no longer discards what you entered. Messages after saving are announced, and the “reset password” page and the duplicate notice are translated.
+- **Fixed:** Accessibility in the admin area: the restore and login security pages and notices on the start page are now translated. For languages in which the admin area appears in English (all except German and English), the English text is now marked as English, so screen readers read it with the right pronunciation.
+- **Fixed:** Accessibility in the admin area: for languages other than German and English the admin area is now entirely in English, including navigation, buttons and column headings; until now English texts stood next to texts in the selected language. The permissions page now also follows the language of the admin area. The rest of the app stays in the selected language.
+- **Fixed:** Accessibility: error messages when uploading images and files, when saving and on the permissions page now appear in the selected language, as does the password reset email. The access denied page now declares its language.
+- **Fixed:** Accessibility: on narrow phones, menu labels, categories and file names now wrap instead of being cut off, and the help button in the admin area no longer covers “More”. Wide tables can be scrolled with the keyboard. In the Midnight theme some labels and buttons are easier to read (quick entry, activity log, permissions, public link), as is the version history in all themes.
+
+## 4.9.8 — 2026-12-07
+
+- **Fixed:** Accessibility: form errors are now announced and receive focus, and every form says what the asterisk means. The two-factor sign-in and the “forgot password” page are translated; a code from the app may contain spaces. List columns can be sorted with the keyboard, and the statistics charts have a description and their values as a table. In the dark Midnight theme some boxes on the backup, restore and QR code pages were hard to read – fixed, as were pale greys in the activity log. The installed app can be turned to landscape again.
+- **Fixed:** Accessibility: everything that could only be done by dragging now has buttons – the custom order of the list (▲ ▼ in table view), the columns in the column manager, the order of images (◀ ▶), and moving and zooming when cropping. Drop-down lists in the item list, on the QR code page and in the logs only change the page after “Apply” or “Show”, and a new profile picture is only saved after “Upload”. On phones the buttons on images (main image, crop, delete) are now visible. Changing the custom order on page 2 or later used to mix up the order – fixed.
+
+## 4.9.7 — 2026-12-07
+
+- **Fixed:** Accessibility: every page now has exactly one main heading with the page title, and the headings below it follow on without skipping levels – in the admin area, on the dashboard, in the settings and on the other pages. Screen reader users can thus jump through a page by its headings. Nothing changes in how the pages look.
 
 ## 4.9.6 — 2026-11-29
 

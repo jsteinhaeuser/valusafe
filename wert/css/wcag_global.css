@@ -1,9 +1,9 @@
 /**
  * wcag_global.css
- * Zentrale WCAG 2.1 AA Kontrast-Fixes — gilt für Frontend und Backend.
+ * Zentrale Kontrast-Fixes (Ziel: WCAG 2.2 AA) — gilt für Frontend und Backend.
  * Einbinden in: header.php + backend/layout/header.php
  *
- * Alle Werte geprüft gegen WCAG 2.1 AA (min. 4.5:1 für Normaltext).
+ * Werte geprüft gegen min. 4.5:1 für Normaltext (Kriterium 1.4.3, in 2.1 und 2.2 gleich).
  * Letzte Prüfung: 2026-03-25
  *
  * KONVENTION FÜR NEUE FORMULARE:
@@ -130,6 +130,18 @@ small,
    BUTTONS/LINKS MIT NUR ICON:
    ✓ <button aria-label="Löschen">🗑️</button>
    ✗ <button>🗑️</button>        ← WCAG-Fehler
+   ✗ <a aria-label="Neu">Hinzufügen</a>  ← Name muss den sichtbaren Text enthalten (2.5.3)
+
+   ZIELGRÖSSE (WCAG 2.2, 2.5.8):
+   ✓ jedes Bedienelement mind. 24 × 24 px (oder 24 px Abstand zum Nachbarn)
+     44 × 44 px wie unten ist besser (2.5.5, Stufe AAA), aber nicht Pflicht
+
+   FARBEN:
+   ✓ var(--vs-text-muted) statt fester Grautöne (#999, #888, #666)
+   ✗ background: rgba(255,255,255,0.6) – im dunklen Theme Midnight hell unter hellem Text
+
+   ZIEHEN (WCAG 2.2, 2.5.7):
+   ✓ alles, was man ziehen kann, geht auch per Klick/Knopf
    ──────────────────────────────────────────────────────────────────────── */
 
 /* ── 5. INDEX.PHP SPEZIFISCH ──────────────────────────────────────────────
@@ -879,7 +891,7 @@ body.midnight-theme [style*="color:rgba(220,38,38"],
     color: #1a6fa8 !important;
 }
 
-/* ── WCAG 2.5.5: Touch Targets ≥ 44×44px ───────────────────────────────────
+/* ── Touch Targets ≥ 44×44px (2.5.5 AAA; Pflicht ist 24 px, 2.5.8) ─────────────────────────────────
    Betrifft: Icon-Action-Buttons (index.php), Icon-Buttons (backup.php),
    Paginierungs-Links, Sprach-Dropdown, Checkboxen                           */
 
@@ -1021,6 +1033,20 @@ body.dark-theme .vs-dp-label {
 [style*="color:var(--vs-success)"],
 [style*="color: var(--vs-success)"] {
     color: var(--vs-wcag-success) !important; /* 6.23:1 auf #e6f1fb ✅ */
+}
+/* Dasselbe fuer Fehler- und Warnfarbe als Schrift (4.9.9, offener Punkt 4.3):
+   Midnight erbt die hellen Werte, als Text auf #1a1a2e nur 3,1 bzw. 3,6:1.
+   In den hellen Themes ist --vs-wcag-danger = --vs-danger; --vs-wcag-warning ist
+   dunkler als --vs-warning (#9a4f00), damit Warntext auch auf --vs-surface-2 reicht. */
+/* "border-color:var(--vs-danger)" enthaelt denselben Text: Knoepfe mit
+   eigener Fehler-/Warnflaeche ausnehmen, sonst wird ihre weisse Schrift rot. */
+[style*="color:var(--vs-danger)"]:not([style*="background:var(--vs-danger)"]):not([style*="background: var(--vs-danger)"]),
+[style*="color: var(--vs-danger)"]:not([style*="background:var(--vs-danger)"]):not([style*="background: var(--vs-danger)"]) {
+    color: var(--vs-wcag-danger) !important;
+}
+[style*="color:var(--vs-warning)"]:not([style*="background:var(--vs-warning)"]):not([style*="background: var(--vs-warning)"]),
+[style*="color: var(--vs-warning)"]:not([style*="background:var(--vs-warning)"]):not([style*="background: var(--vs-warning)"]) {
+    color: var(--vs-wcag-warning, var(--vs-warning)) !important;
 }
 
 /* "Abbrechen"-Button in add.php: weißer Text auf background:#e74c3c

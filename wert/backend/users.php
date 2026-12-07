@@ -217,13 +217,13 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
     
     <?php if ($message): ?>
-        <div class="alert alert-success">
+        <div class="alert alert-success" role="status">
             <strong><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> Erfolg!</strong> <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
     
     <?php if ($error): ?>
-        <div class="alert alert-danger">
+        <div class="alert alert-danger" role="alert">
             <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo t('usr_error_title'); ?></strong> <?php echo htmlspecialchars($error); ?>
         </div>
     <?php endif; ?>

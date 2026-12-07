@@ -38,6 +38,14 @@ $_backendLangFile = __DIR__ . '/lang/' . $_backendLang . '.php';
 // Gegenteil — ein spanischer Admin sah ein deutsches Backend.
 if (!file_exists($_backendLangFile)) {
     $_backendLangFile = __DIR__ . '/lang/en.php';
+    // Dann ist die ganze Verwaltung englisch, auch die Texte aus den
+    // Hauptsprachdateien (Navigation, Knoepfe, Spaltenkoepfe). Bis 4.9.8 standen
+    // sie in der Benutzersprache neben den englischen Backend-Texten, und die
+    // Seite liess sich nicht einheitlich auszeichnen (WCAG 3.1.2, 4.9.9).
+    // layout/header_next_page.php setzt dazu html lang="en".
+    if (file_exists($_backendLangFile) && file_exists(__DIR__ . '/../lang/en.php')) {
+        $translations = require __DIR__ . '/../lang/en.php';
+    }
 }
 // Zweite Stufe: fehlt auch en.php, greift de.php. Ohne diese Stufe laedt die
 // Bedingung darunter gar nichts und das Backend zeigt nur noch Schluesselnamen —
@@ -49,6 +57,11 @@ if (!file_exists($_backendLangFile)) {
 if (file_exists($_backendLangFile)) {
     $translations = array_merge($translations, require $_backendLangFile);
 }
+// Sprache der Backend-Texte: weicht sie von der Seitensprache ab (fr, es ...
+// mit englischem Backend), zeichnet layout/header_next_page.php den
+// Inhaltsbereich mit lang="en" aus - sonst liest ein Screenreader englischen
+// Text mit franzoesischer Aussprache (WCAG 3.1.2, 4.9.9)
+$vsBackendSprache = basename($_backendLangFile, '.php');
 unset($_backendLang, $_backendLangFile);
 
 // Backend-Konstanten

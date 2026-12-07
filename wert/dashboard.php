@@ -128,6 +128,7 @@ try {
     die('Fehler beim Laden der Statistiken.');
 }
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'header_next_page.php';
 ?>
 
@@ -224,7 +225,7 @@ include 'header_next_page.php';
     box-shadow: var(--vs-shadow-resting);
 }
 
-.dashboard-card h3 {
+.dashboard-card h2 {
     margin: 0 0 20px 0;
     color: var(--vs-text);
     display: flex;
@@ -440,29 +441,29 @@ include 'header_next_page.php';
 
     <!-- Statistik-Karten -->
     <?php
-    if ($b_score >= 75) { $b_color = '#27ae60'; $b_label = 'Gut'; }
-    elseif ($b_score >= 50) { $b_color = '#f39c12'; $b_label = 'Mittel'; }
-    else { $b_color = '#e74c3c'; $b_label = 'Gering'; }
+    if ($b_score >= 75) { $b_color = '#27ae60'; $b_text = 'var(--vs-wcag-success)'; $b_label = 'Gut'; }
+    elseif ($b_score >= 50) { $b_color = '#f39c12'; $b_text = 'var(--vs-wcag-warning)'; $b_label = 'Mittel'; }
+    else { $b_color = '#e74c3c'; $b_text = 'var(--vs-wcag-danger)'; $b_label = 'Gering'; } // Schrift ueber Tokens: feste Ampelfarbe in Midnight 2,87:1
     ?>
     <div class="bereit-card">
         <div class="bereit-header">
             <div class="bereit-title"><?php echo t('claims_readiness'); ?></div>
-            <div class="bereit-score" style="color:<?php echo $b_color; ?>"><?php echo $b_score; ?>%</div>
+            <div class="bereit-score" style="color:<?php echo $b_text; ?>"><?php echo $b_score; ?>%</div>
         </div>
         <div class="bereit-bar-outer">
             <div class="bereit-bar-inner" style="width:<?php echo $b_score; ?>%; background:<?php echo $b_color; ?>;"></div>
         </div>
         <div class="bereit-criteria">
             <div class="bereit-criterion">
-                <div class="bereit-criterion-pct" style="color:<?php echo $b_foto_pct >= 75 ? '#27ae60' : ($b_foto_pct >= 50 ? '#f39c12' : '#e74c3c'); ?>"><?php echo $b_foto_pct; ?>%</div>
+                <div class="bereit-criterion-pct" style="color:var(--vs-wcag-<?php echo $b_foto_pct >= 75 ? 'success' : ($b_foto_pct >= 50 ? 'warning' : 'danger'); ?>)"><?php echo $b_foto_pct; ?>%</div>
                 <div class="bereit-criterion-label"><?php echo t('readiness_photo'); ?></div>
             </div>
             <div class="bereit-criterion">
-                <div class="bereit-criterion-pct" style="color:<?php echo $b_preis_pct >= 75 ? '#27ae60' : ($b_preis_pct >= 50 ? '#f39c12' : '#e74c3c'); ?>"><?php echo $b_preis_pct; ?>%</div>
+                <div class="bereit-criterion-pct" style="color:var(--vs-wcag-<?php echo $b_preis_pct >= 75 ? 'success' : ($b_preis_pct >= 50 ? 'warning' : 'danger'); ?>)"><?php echo $b_preis_pct; ?>%</div>
                 <div class="bereit-criterion-label"><?php echo t('readiness_price'); ?></div>
             </div>
             <div class="bereit-criterion">
-                <div class="bereit-criterion-pct" style="color:<?php echo $b_datum_pct >= 75 ? '#27ae60' : ($b_datum_pct >= 50 ? '#f39c12' : '#e74c3c'); ?>"><?php echo $b_datum_pct; ?>%</div>
+                <div class="bereit-criterion-pct" style="color:var(--vs-wcag-<?php echo $b_datum_pct >= 75 ? 'success' : ($b_datum_pct >= 50 ? 'warning' : 'danger'); ?>)"><?php echo $b_datum_pct; ?>%</div>
                 <div class="bereit-criterion-label"><?php echo t('readiness_purchase_date'); ?></div>
             </div>
         </div>
@@ -476,21 +477,21 @@ include 'header_next_page.php';
 
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-icon"><i class="ti ti-currency-euro"></i></div>
+            <div class="stat-icon"><i class="ti ti-currency-euro" aria-hidden="true"></i></div>
             <div class="stat-value" data-count="<?php echo round($stats['total_value']); ?>" data-type="currency"><?php echo formatPriceLocalized($stats['total_value']); ?></div>
             <div class="stat-label"><?php echo t('dashboard_total_value'); ?></div>
             <div class="stat-sublabel"><?php echo t('dashboard_total_value_desc'); ?></div>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon"><i class="ti ti-package"></i></div>
+            <div class="stat-icon"><i class="ti ti-package" aria-hidden="true"></i></div>
             <div class="stat-value" data-count="<?php echo $stats['total_items']; ?>" data-type="integer"><?php echo number_format($stats['total_items'], 0, ',', '.'); ?></div>
             <div class="stat-label"><?php echo t('dashboard_total_items'); ?></div>
             <div class="stat-sublabel"><?php echo t('dashboard_total_items_desc'); ?></div>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon"><i class="ti ti-chart-bar"></i></div>
+            <div class="stat-icon"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
             <div class="stat-value" data-count="<?php echo round($stats['total_zeitwert']); ?>" data-type="currency"><?php echo formatPriceLocalized($stats['total_zeitwert']); ?></div>
             <div class="stat-label"><?php echo t('dashboard_zeitwert'); ?></div>
             <div class="stat-sublabel"><?php echo $stats['items_bewertet']; ?> <?php echo t('dashboard_zeitwert_von'); ?> <?php echo $stats['total_items']; ?> <?php echo t('dashboard_zeitwert_bewertet'); ?></div>
@@ -504,7 +505,7 @@ include 'header_next_page.php';
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon"><i class="ti ti-diamond"></i></div>
+            <div class="stat-icon"><i class="ti ti-diamond" aria-hidden="true"></i></div>
             <div class="stat-value" data-count="<?php echo round($stats['max_zeitwert'] ?? 0); ?>" data-type="currency"><?php echo $stats['max_zeitwert'] ? formatPriceLocalized($stats['max_zeitwert']) : '—'; ?></div>
             <div class="stat-label"><?php echo t('dashboard_max_value'); ?></div>
             <div class="stat-sublabel"><?php echo $maxZeitwertItem ? htmlspecialchars($maxZeitwertItem['name']) : t('dashboard_max_value_desc'); ?></div>
@@ -514,7 +515,7 @@ include 'header_next_page.php';
     <!-- Wertvollste Kategorie Highlight -->
     <?php if ($topCategory && $topCategory['wert'] > 0): ?>
     <div class="dashboard-card" style="background: var(--vs-surface-2); margin-bottom: 30px;">
-        <h3><i class="ti ti-trophy" aria-hidden="true"></i> <?php echo t('dashboard_top_category'); ?></h3>
+        <h2 class="vs-wie-h3"><i class="ti ti-trophy" aria-hidden="true"></i> <?php echo t('dashboard_top_category'); ?></h2>
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <div style="font-size: 1.5em; font-weight: bold; color: #333; margin-bottom: 5px;">
@@ -539,7 +540,7 @@ include 'header_next_page.php';
     <?php if (!empty($garantieBald)): ?>
     <!-- Garantie laeuft bald ab (4.8) -->
     <div class="dashboard-card" style="margin-bottom: 30px; border-left: 4px solid #b45309;">
-        <h3><i class="ti ti-shield-check" aria-hidden="true"></i> <?php echo t('dashboard_warranty_soon'); ?></h3>
+        <h2 class="vs-wie-h3"><i class="ti ti-shield-check" aria-hidden="true"></i> <?php echo t('dashboard_warranty_soon'); ?></h2>
         <ul class="item-list">
             <?php foreach ($garantieBald as $g): ?>
                 <li>
@@ -562,7 +563,7 @@ include 'header_next_page.php';
     <div class="content-grid">
         <!-- Top 5 Wertvollste -->
         <div class="dashboard-card">
-            <h3><i class="ti ti-diamond" aria-hidden="true"></i> <?php echo t('dashboard_top_5_valuable'); ?></h3>
+            <h2 class="vs-wie-h3"><i class="ti ti-diamond" aria-hidden="true"></i> <?php echo t('dashboard_top_5_valuable'); ?></h2>
             <?php if (!empty($topItems)): ?>
                 <ul class="item-list">
                     <?php foreach ($topItems as $item): ?>
@@ -572,7 +573,7 @@ include 'header_next_page.php';
                                      alt="<?php echo htmlspecialchars($item['name']); ?>" 
                                      class="item-thumb">
                             <?php else: ?>
-                                <div class="item-thumb-placeholder"><i class="ti ti-package"></i></div>
+                                <div class="item-thumb-placeholder"><i class="ti ti-package" aria-hidden="true"></i></div>
                             <?php endif; ?>
                             
                             <div class="item-info">
@@ -599,7 +600,7 @@ include 'header_next_page.php';
                 </ul>
             <?php else: ?>
                 <div class="empty-state">
-                    <div class="empty-state-icon"><i class="ti ti-inbox"></i></div>
+                    <div class="empty-state-icon"><i class="ti ti-inbox" aria-hidden="true"></i></div>
                     <p><?php echo t('dashboard_no_items'); ?></p>
                 </div>
             <?php endif; ?>
@@ -607,7 +608,7 @@ include 'header_next_page.php';
 
         <!-- Zuletzt hinzugefügt -->
         <div class="dashboard-card">
-            <h3><i class="ti ti-clock" aria-hidden="true"></i> <?php echo t('dashboard_recently_added'); ?></h3>
+            <h2 class="vs-wie-h3"><i class="ti ti-clock" aria-hidden="true"></i> <?php echo t('dashboard_recently_added'); ?></h2>
             <?php if (!empty($recentItems)): ?>
                 <ul class="item-list">
                     <?php foreach ($recentItems as $item): ?>
@@ -617,7 +618,7 @@ include 'header_next_page.php';
                                      alt="<?php echo htmlspecialchars($item['name']); ?>" 
                                      class="item-thumb">
                             <?php else: ?>
-                                <div class="item-thumb-placeholder"><i class="ti ti-package"></i></div>
+                                <div class="item-thumb-placeholder"><i class="ti ti-package" aria-hidden="true"></i></div>
                             <?php endif; ?>
                             
                             <div class="item-info">
@@ -642,7 +643,7 @@ include 'header_next_page.php';
                 </ul>
             <?php else: ?>
                 <div class="empty-state">
-                    <div class="empty-state-icon"><i class="ti ti-inbox"></i></div>
+                    <div class="empty-state-icon"><i class="ti ti-inbox" aria-hidden="true"></i></div>
                     <p><?php echo t('dashboard_no_items'); ?></p>
                 </div>
             <?php endif; ?>
@@ -652,7 +653,7 @@ include 'header_next_page.php';
     <!-- Wert pro Kategorie Chart -->
     <?php if (!empty($categoryStats) && $categoryStats[0]['wert'] > 0): ?>
     <div class="dashboard-card" style="margin-bottom: 30px;">
-        <h3><i class="ti ti-chart-bar" aria-hidden="true"></i> <?php echo t('dashboard_value_by_category'); ?></h3>
+        <h2 class="vs-wie-h3"><i class="ti ti-chart-bar" aria-hidden="true"></i> <?php echo t('dashboard_value_by_category'); ?></h2>
         <div class="chart-container">
             <?php 
             $maxValue = $categoryStats[0]['wert'];
@@ -679,50 +680,50 @@ include 'header_next_page.php';
     <?php endif; ?>
 
     <!-- Quick Actions -->
-    <h3 style="margin-bottom: 15px;"><i class="ti ti-bolt" aria-hidden="true"></i> <?php echo t('dashboard_quick_actions'); ?></h3>
+    <h2 class="vs-wie-h3" style="margin-bottom: 15px;"><i class="ti ti-bolt" aria-hidden="true"></i> <?php echo t('dashboard_quick_actions'); ?></h2>
     <div class="quick-actions">
         <?php if (canEdit()): ?>
         <a href="add.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-plus"></i></div>
+            <div class="action-icon"><i class="ti ti-plus" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_new_item'); ?></div>
         </a>
         <?php endif; ?>
         
         <a href="index.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-clipboard-list"></i></div>
+            <div class="action-icon"><i class="ti ti-clipboard-list" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_all_items'); ?></div>
         </a>
         
         <a href="export_pdf.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-file-text"></i></div>
+            <div class="action-icon"><i class="ti ti-file-text" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_pdf_export'); ?></div>
         </a>
         
         <a href="backend/backup.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-device-floppy"></i></div>
+            <div class="action-icon"><i class="ti ti-device-floppy" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_create_backup'); ?></div>
         </a>
         
         <?php if (canEdit()): ?>
         <a href="backend/categories.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-tag"></i></div>
+            <div class="action-icon"><i class="ti ti-tag" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_categories'); ?></div>
         </a>
         
         <a href="backend/locations.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-map-pin"></i></div>
+            <div class="action-icon"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_locations'); ?></div>
         </a>
         <?php endif; ?>
         
         <a href="settings.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-settings"></i></div>
+            <div class="action-icon"><i class="ti ti-settings" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_settings'); ?></div>
         </a>
         
         <?php if (isAdmin()): ?>
         <a href="backend/users.php" class="action-card">
-            <div class="action-icon"><i class="ti ti-users"></i></div>
+            <div class="action-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
             <div class="action-label"><?php echo t('dashboard_users'); ?></div>
         </a>
         <?php endif; ?>

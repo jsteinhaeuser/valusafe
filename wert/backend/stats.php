@@ -270,7 +270,7 @@ include 'layout/header_next_page.php';
                 <thead>
                     <tr>
                         <th style="width: 80px;"><?php echo t('col_rang'); ?></th>
-                        <th>Ort</th>
+                        <th><?php echo t('col_ort'); ?></th>
                         <th style="width: 150px;"><?php echo t('col_anzahl'); ?></th>
                         <th style="width: 180px;"><?php echo t('col_gesamtwert'); ?></th>
                         <th style="width: 180px;"><?php echo t('stats_avg_value'); ?></th>
@@ -323,10 +323,10 @@ include 'layout/header_next_page.php';
                 <thead>
                     <tr>
                         <th style="width: 80px;"><?php echo t('col_rang'); ?></th>
-                        <th>Name</th>
+                        <th><?php echo t('tab_name'); ?></th>
                         <th style="width: 200px;"><?php echo t('col_kategorie'); ?></th>
                         <th style="width: 180px;"><?php echo t('col_preis'); ?></th>
-                        <th style="width: 100px;">Aktionen</th>
+                        <th style="width: 100px;"><?php echo t('tab_actions'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -367,26 +367,46 @@ include 'layout/header_next_page.php';
 
     <!-- Wertentwicklung über Zeit -->
     <div class="activity-timeline" style="margin-top: 30px; margin-bottom: 30px;">
-        <h2><i class="ti ti-trending-up"></i> <?php echo t('stats_value_trend'); ?></h2>
+        <h2><i class="ti ti-trending-up" aria-hidden="true"></i> <?php echo t('stats_value_trend'); ?></h2>
         <?php if (empty($chartLabels)): ?>
             <div style="text-align: center; padding: 40px; color: #999;">
                 <div style="font-size: 48px; margin-bottom: 15px;"><i class="ti ti-trending-up"></i></div>
                 <p><?php echo t('stats_no_history'); ?></p>
             </div>
         <?php else: ?>
+            <?php // Textalternative (WCAG 1.1.1, 4.9.8): Kurzfassung als Name, alle Werte als Tabelle
+                  $vsLetzterWert = end($chartValues);
+                  $vsTrendText = sprintf(t('stats_chart_trend_desc'), count($chartLabels),
+                      (string)reset($chartLabels), (string)end($chartLabels), formatPrice((float)$vsLetzterWert)); ?>
             <div style="position: relative; height: 300px; padding: 10px 0;">
-                <canvas id="wertChart"></canvas>
+                <canvas id="wertChart" role="img" aria-label="<?php echo htmlspecialchars($vsTrendText, ENT_QUOTES, 'UTF-8'); ?>"></canvas>
             </div>
+            <details class="vs-chart-tabelle">
+                <summary><?php echo htmlspecialchars(t('stats_chart_as_table'), ENT_QUOTES, 'UTF-8'); ?></summary>
+                <table class="backend-table">
+                    <caption class="sr-only"><?php echo htmlspecialchars(t('stats_value_trend'), ENT_QUOTES, 'UTF-8'); ?></caption>
+                    <thead><tr>
+                        <th scope="col"><?php echo htmlspecialchars(t('stats_col_month'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th scope="col"><?php echo htmlspecialchars(t('col_wert'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($chartLabels as $i => $monat): ?>
+                        <tr><td><?php echo htmlspecialchars((string)$monat, ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo formatPrice((float)($chartValues[$i] ?? 0)); ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </details>
         <?php endif; ?>
     </div>
 
     <!-- Vermögen nach Kategorie -->
     <?php if (!empty($kategorieValues)): ?>
     <div class="activity-timeline" style="margin-bottom: 30px;">
-        <h2>🥧 <?php echo t('stats_wealth_by_category'); ?></h2>
+        <h2><span aria-hidden="true">🥧</span> <?php echo t('stats_wealth_by_category'); ?></h2>
         <div style="display: flex; align-items: center; gap: 40px; flex-wrap: wrap; padding: 10px 0;">
             <div style="position: relative; height: 280px; width: 280px; flex-shrink: 0;">
-                <canvas id="kategorieChart"></canvas>
+                <canvas id="kategorieChart" role="img" aria-label="<?php echo htmlspecialchars(t('stats_chart_category_desc'), ENT_QUOTES, 'UTF-8'); ?>"></canvas>
             </div>
             <div style="flex: 1; min-width: 200px;">
                 <?php foreach ($kategorieLabels as $i => $label): ?>

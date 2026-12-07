@@ -240,6 +240,7 @@ $neuer        = vsUpdNeuer($stand, $installiert);
 $info         = $stand['info'] ?? null;
 
 $pageTitle = t('upd_title');
+$vsSeiteHatH1 = true;   // eigene h1 unten, Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'layout/header_next_page.php';
 ?>
 

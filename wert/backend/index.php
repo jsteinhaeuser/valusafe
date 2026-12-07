@@ -165,12 +165,12 @@ include 'layout/header_next_page.php';
 <!-- Main Content -->
 <main class="backend-main">
 <?php if (!empty($_GET['cleanup_ok'])): ?>
-<div class="success-message" style="margin-bottom:var(--vs-sp-4);">
-    <i class="ti ti-circle-check"></i> Logs erfolgreich bereinigt.
+<div class="success-message" role="status" style="margin-bottom:var(--vs-sp-4);">
+    <i class="ti ti-circle-check" aria-hidden="true"></i> <?php echo htmlspecialchars(t('bi_logs_cleaned'), ENT_QUOTES, 'UTF-8'); ?>
 </div>
 <?php elseif (!empty($_GET['cleanup_err'])): ?>
-<div class="error-message" style="margin-bottom:var(--vs-sp-4);">
-    <i class="ti ti-alert-triangle"></i> Fehler beim Bereinigen der Logs.
+<div class="error-message" role="alert" style="margin-bottom:var(--vs-sp-4);">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i> <?php echo htmlspecialchars(t('bi_logs_clean_failed'), ENT_QUOTES, 'UTF-8'); ?>
 </div>
 <?php endif; ?>
     
@@ -299,7 +299,7 @@ include 'layout/header_next_page.php';
         <!-- NEU: Letzte Uploads Widget -->
         <div class="widget-card widget-large">
             <div class="widget-title">
-                <h3><i class="ti ti-camera-plus"></i> <?php echo t('dash_recent_uploads'); ?></h3>
+                <h2 class="vs-ohne-linie"><i class="ti ti-camera-plus"></i> <?php echo t('dash_recent_uploads'); ?></h2>
                 <a href="gallery.php" class="widget-link-small"><?php echo t('link_view_all'); ?></a>
             </div>
             
@@ -340,7 +340,7 @@ include 'layout/header_next_page.php';
         <!-- NEU: Top 5 Wertvollste Items -->
         <div class="widget-card widget-large">
             <div class="widget-title">
-                <h3>💎 <?php echo t('dash_most_valuable'); ?></h3>
+                <h2 class="vs-ohne-linie">💎 <?php echo t('dash_most_valuable'); ?></h2>
                 <a href="../index.php?sort=preis_desc" class="widget-link-small"><?php echo t('link_view_all'); ?></a>
             </div>
             
@@ -393,7 +393,7 @@ include 'layout/header_next_page.php';
         <!-- NEU: Backup Status -->
         <div class="widget-card">
             <div class="widget-title">
-                <h3><i class="ti ti-device-floppy"></i> <?php echo t('bk_widget_title'); ?></h3>
+                <h2 class="vs-ohne-linie"><i class="ti ti-device-floppy"></i> <?php echo t('bk_widget_title'); ?></h2>
             </div>
             
             <?php if ($lastBackup): ?>
@@ -451,7 +451,7 @@ include 'layout/header_next_page.php';
         <!-- NEU: Speicherplatz -->
         <div class="widget-card">
             <div class="widget-title">
-                <h3>💿 <?php echo t('dash_storage'); ?></h3>
+                <h2 class="vs-ohne-linie">💿 <?php echo t('dash_storage'); ?></h2>
             </div>
             
             <div class="storage-stats">
@@ -480,7 +480,7 @@ include 'layout/header_next_page.php';
                     </div>
                     
                     <div class="storage-summary">
-                        <strong>Gesamt:</strong> <?php echo formatFileSize($totalSize); ?> / <?php echo formatFileSize($maxSize); ?>
+                        <strong><?php echo htmlspecialchars(t('bi_total'), ENT_QUOTES, 'UTF-8'); ?></strong> <?php echo formatFileSize($totalSize); ?> / <?php echo formatFileSize($maxSize); ?>
                     </div>
                 </div>
             </div>
@@ -489,7 +489,7 @@ include 'layout/header_next_page.php';
         <!-- Schnellzugriff -->
         <div class="widget-card">
             <div class="widget-title">
-                <h3><i class="ti ti-rocket"></i> <?php echo t('dash_quick_access'); ?></h3>
+                <h2 class="vs-ohne-linie"><i class="ti ti-rocket"></i> <?php echo t('dash_quick_access'); ?></h2>
             </div>
             <?php if (empty($topCategories)): ?>
                 <div style="padding: 32px; text-align: center; color: var(--vs-text-subtle);">
@@ -504,7 +504,7 @@ include 'layout/header_next_page.php';
                             <div class="quick-access-info">
                                 <div class="quick-access-name"><?php echo htmlspecialchars($category['name']); ?></div>
                                 <div class="quick-access-meta">
-                                    <?php echo $category['count']; ?> Items ·
+                                    <?php echo htmlspecialchars(sprintf(t('bi_n_items'), (int)$category['count']), ENT_QUOTES, 'UTF-8'); ?> ·
                                     <?php echo number_format($category['total_value'], 0, ',', '.'); ?> €
                                 </div>
                             </div>
@@ -523,11 +523,11 @@ include 'layout/header_next_page.php';
 
     <!-- System-Sektion -->
     <div style="margin-top: var(--vs-sp-5);">
-        <h3 style="font-size:var(--vs-text-sm); font-weight:var(--vs-weight-medium);
+        <h2 class="vs-ohne-linie" style="font-size:var(--vs-text-sm); font-weight:var(--vs-weight-medium); margin-top:1em;
                    color:var(--vs-text-muted); text-transform:uppercase; letter-spacing:.06em;
                    margin-bottom:var(--vs-sp-3);">
             <i class="ti ti-settings-2"></i> System
-        </h3>
+        </h2>
         <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:var(--vs-sp-3);">
 
             <a href="system.php" class="widget-card vs-system-link">
@@ -574,9 +574,9 @@ include 'layout/header_next_page.php';
         <!-- Letzte Aktivitäten -->
         <div class="widget-card" style="grid-column: 1 / -1;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:var(--vs-sp-4);">
-                <h3 style="margin:0; font-size:var(--vs-text-base); font-weight:var(--vs-weight-medium);">
+                <h2 class="vs-ohne-linie" style="margin:0; font-size:var(--vs-text-base); font-weight:var(--vs-weight-medium);">
                     <i class="ti ti-clock"></i> <?php echo t('act_recent_activity'); ?>
-                </h3>
+                </h2>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <a href="activity_log.php" class="vs-btn vs-btn-secondary vs-btn-sm">
                         <i class="ti ti-list"></i> <?php echo t('link_view_all'); ?>
@@ -607,7 +607,9 @@ include 'layout/header_next_page.php';
                     <p><?php echo t('act_none_yet'); ?></p>
                 </div>
             <?php else: ?>
-            <div style="overflow-x:auto;">
+            <?php // Bei schmaler Ansicht scrollt die Tabelle waagrecht; ohne tabindex kam man
+                  // per Tastatur nicht hin (WCAG 2.1.1, axe scrollable-region-focusable, Schritt 7) ?>
+            <div style="overflow-x:auto;" tabindex="0" role="region" aria-label="<?php echo htmlspecialchars(t('act_recent_activity'), ENT_QUOTES, 'UTF-8'); ?>">
             <table class="data-table activity-compact">
                 <thead>
                     <tr>
@@ -730,7 +732,7 @@ include 'layout/header_next_page.php';
     border-bottom: 1px solid #eee;
 }
 
-.widget-title h3 {
+.widget-title h2 {
     margin: 0;
     font-size: 15px;
     font-weight: 600;
@@ -823,9 +825,7 @@ include 'layout/header_next_page.php';
     font-size: 13px;
     color: var(--vs-text);
     margin-bottom: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;   /* WCAG 1.4.10 (Schritt 7): Namen waren bei 320 px mit "..." gekuerzt */
 }
 
 .upload-meta {
@@ -934,9 +934,7 @@ include 'layout/header_next_page.php';
     text-decoration: none;
     display: block;
     margin-bottom: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;   /* WCAG 1.4.10 (Schritt 7): Namen waren bei 320 px mit "..." gekuerzt */
 }
 
 .top-name:hover {

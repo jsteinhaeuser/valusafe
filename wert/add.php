@@ -161,6 +161,7 @@ try {
     die(t('error_loading_data'));
 }
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'header_next_page.php';
 ?>
 <link rel="stylesheet" href="css/cropper.min.css">
@@ -349,7 +350,7 @@ include 'header_next_page.php';
 <?php echo showErrorMessages($errors); ?>
 
 <?php if (!empty($duplikatWarnung)): ?>
-<div style="
+<div role="alert" style="
     background: var(--vs-warning-light);
     border: 1px solid var(--vs-warning);
     border-left: 4px solid var(--vs-warning);
@@ -363,11 +364,10 @@ include 'header_next_page.php';
 ">
     <i class="ti ti-alert-triangle" style="font-size:22px;flex-shrink:0;color:var(--vs-warning);"></i>
     <div style="flex:1;">
-        <strong style="color:var(--vs-warning-text);">Mögliches Duplikat gefunden</strong><br>
+        <?php // uebersetzt (WCAG 3.1.2; 4.9.9) ?>
+        <strong style="color:var(--vs-warning-text);"><?php echo htmlspecialchars(t('dup_title')); ?></strong><br>
         <span style="font-size:13px; color:var(--vs-warning-text);">
-            Ein Gegenstand mit dem Namen <strong>„<?php echo htmlspecialchars($data['name']); ?>"</strong>
-            existiert in deiner Sammlung bereits.
-            Möchtest du ihn trotzdem speichern?
+            <?php echo sprintf(htmlspecialchars(t('dup_text_add')), '<strong>„' . htmlspecialchars($data['name']) . '“</strong>'); ?>
         </span>
     </div>
     <form method="POST" style="margin:0; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -442,6 +442,8 @@ include 'header_next_page.php';
 
 <form method="POST" action="" enctype="multipart/form-data" class="form-single" id="addForm">
     <?php echo Security::getCSRFInput(); ?>
+    <?php // Was "*" bedeutet, steht vor dem ersten Feld (WCAG 3.3.2, 4.9.8) ?>
+    <p class="vs-pflicht-hinweis"><?php echo htmlspecialchars(t('form_required_hint'), ENT_QUOTES, 'UTF-8'); ?></p>
 
     <!-- ── Sektion 1: Basisdaten ──────────────────────────────── -->
     <div class="form-section">
@@ -452,7 +454,8 @@ include 'header_next_page.php';
         <label for="name"><?php echo t('form_name'); ?>: *</label>
         <input type="text" id="name" name="name" required maxlength="255"
                value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>"
-               autofocus>
+               autofocus<?php echo vsFeldFehlerAttr($errors, 'name'); ?>>
+        <?php echo vsFeldFehlerText($errors, 'name'); ?>
     </div>
     
     <div class="form-group">
@@ -515,7 +518,8 @@ include 'header_next_page.php';
         <div class="form-group">
             <label for="kaufdatum"><?php echo t('form_purchase_date'); ?>:</label>
             <input type="date" id="kaufdatum" name="kaufdatum" 
-                   value="<?php echo htmlspecialchars($_POST['kaufdatum'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars($_POST['kaufdatum'] ?? ''); ?>"<?php echo vsFeldFehlerAttr($errors, 'kaufdatum'); ?>>
+            <?php echo vsFeldFehlerText($errors, 'kaufdatum'); ?>
         </div>
         
         <div class="form-group">
@@ -544,7 +548,8 @@ include 'header_next_page.php';
                inputmode="decimal"
                pattern="[0-9]*[.,]?[0-9]*"
                value="<?php echo htmlspecialchars($_POST['preis'] ?? '0'); ?>"
-               placeholder="0.00">
+               placeholder="0.00"<?php echo vsFeldFehlerAttr($errors, 'preis'); ?>>
+        <?php echo vsFeldFehlerText($errors, 'preis'); ?>
         <small style="color: #595959; font-size: 12px;"><?php echo t('price_decimal_hint'); ?></small>
     </div>
 
@@ -582,7 +587,7 @@ include 'header_next_page.php';
                 <i class="ti ti-vinyl" aria-hidden="true"></i> <?php echo htmlspecialchars(t('barcode_catno_button'), ENT_QUOTES, 'UTF-8'); ?>
             </button>
         </div>
-        <div id="isbn-lookup-result" style="display:none; margin-top:8px; padding:10px 14px; background:#f0fdf4; border-left:4px solid #16a34a; border-radius:4px; font-size:13px; color:#166534;"></div>
+        <div id="isbn-lookup-result" role="status" style="display:none; margin-top:8px; padding:10px 14px; background:#f0fdf4; border-left:4px solid #16a34a; border-radius:4px; font-size:13px; color:#166534;"></div>
     </div>
 
     <!-- Barcode Scanner Modal -->

@@ -56,4 +56,23 @@ class TotpBackupCodesTest extends TestCase
             $this->assertMatchesRegularExpression('/^[0-9A-F]{8}$/', $c);
         }
     }
+
+    /** Eingefuegte Codes mit Leerzeichen oder Bindestrich (WCAG 3.3.8, 4.9.8). */
+    public function testCodeMitTrennzeichenWirdBereinigt(): void
+    {
+        $this->assertSame('123456', TOTP::codeBereinigen(" 123 456\n"));
+        $this->assertSame('A1B2C3D4', TOTP::codeBereinigen('a1b2-c3d4'));
+        $gespeichert = TOTP::hashBackupCodes(['A1B2C3D4']);
+        $this->assertSame(0, TOTP::findBackupCode($gespeichert, 'a1b2 c3d4'));
+        $this->assertSame(0, TOTP::findBackupCode($gespeichert, 'A1B2-C3D4'));
+    }
+
+    public function testTotpCodeMitLeerzeichenWirdAngenommen(): void
+    {
+        $secret = 'JBSWY3DPEHPK3PXP';
+        $hotp = new \ReflectionMethod(TOTP::class, 'hotp');
+        $code = $hotp->invoke(null, $secret, intdiv(time(), 30));
+        $this->assertTrue(TOTP::verify($secret, substr($code, 0, 3) . ' ' . substr($code, 3)));
+        $this->assertFalse(TOTP::verify($secret, '12 34'));
+    }
 }

@@ -199,7 +199,7 @@ include 'header_next_page.php';
 .qa-barcode-row { display: flex; gap: 8px; align-items: stretch; }
 .qa-barcode-row .qa-input { flex: 1; min-width: 0; }
 .qa-scan-btn { padding: 0 16px; min-height: 44px; border: none; border-radius: 8px; white-space: nowrap;
-               background: var(--vs-accent, #1a6fb5); color: #fff; font-size: 15px; cursor: pointer; }
+               background: var(--vs-accent, #1a6fb5); color: var(--vs-accent-text, #fff); font-size: 15px; cursor: pointer; }
 .qa-katnr-btn { margin-top: 8px; width: 100%; min-height: 44px; border: 1px solid var(--vs-accent, #1a6fb5); border-radius: 8px;
                 background: transparent; color: var(--vs-accent, #1a6fb5); font-size: 15px; cursor: pointer; }
 .qa-katnr-btn:focus-visible { outline: 3px solid var(--vs-accent, #1a6fb5); outline-offset: 2px; }
@@ -208,7 +208,7 @@ include 'header_next_page.php';
              border-left: 4px solid var(--vs-border, #d1d5db); background: var(--vs-surface-2, #f9fafb); color: var(--vs-text, #1f2937); }
 .qa-lookup-ok { border-left-color: var(--vs-success, #16a34a); }
 .qa-lookup-fehler { border-left-color: var(--vs-danger, #dc2626); }
-.qa-cover-btn { margin-top: 6px; padding: 6px 0; background: none; border: none; color: var(--vs-accent-text, #0369a1);
+.qa-cover-btn { margin-top: 6px; padding: 6px 0; background: none; border: none; color: var(--vs-wcag-link, #0369a1); /* --vs-accent-text ist Schrift AUF Akzentflaeche (weiss) */
                 text-decoration: underline; font-size: 14px; cursor: pointer; }
 .qa-label .req { color: inherit; font-weight: 700; } /* #e53e3e 3,70:1 auf Ocean, in Midnight noch weniger */
 
@@ -269,21 +269,24 @@ include 'header_next_page.php';
     <p class="qa-subtitle"><?php echo tn('quick_subtitle', 'Foto wählen, Name eingeben, speichern – Raum und Kategorie bleiben für den nächsten Gegenstand stehen.'); ?></p>
 
     <?php if ($success): ?>
-    <div class="qa-toast">
+    <div class="qa-toast" role="status">
         ✅ <span>„<?php echo htmlspecialchars($success); ?>“ <?php echo tn('quick_saved', 'gespeichert!'); ?></span>
         <a href="edit.php?id=<?php echo (int)$newId; ?>" style="margin-left:auto; font-size:12px; color:#065f46; text-decoration:underline;"><?php echo tn('quick_details', 'Details'); ?> →</a>
     </div>
     <?php endif; ?>
 
     <?php if (!empty($errors)): ?>
-    <div class="qa-errors">
-        ⚠️ <?php echo tn('quick_fix_errors', 'Bitte korrigieren:'); ?>
-        <ul><?php foreach ($errors as $e): ?><li><?php echo htmlspecialchars($e); ?></li><?php endforeach; ?></ul>
+    <?php // Angesagt, Fehler am Feld verlinkt (WCAG 3.3.1, 4.1.3; 4.9.9) ?>
+    <div class="qa-errors" role="alert">
+        <span aria-hidden="true">⚠️</span> <?php echo tn('quick_fix_errors', 'Bitte korrigieren:'); ?>
+        <ul><?php foreach ($errors as $feld => $e): ?><li><?php if (is_string($feld)): ?><a href="#<?php echo htmlspecialchars($feld); ?>"><?php echo htmlspecialchars($e); ?></a><?php else: echo htmlspecialchars($e); endif; ?></li><?php endforeach; ?></ul>
     </div>
     <?php endif; ?>
 
     <form method="POST" enctype="multipart/form-data" id="qaForm" autocomplete="off">
         <?php echo Security::getCSRFInput(); ?>
+        <?php // Was "*" bedeutet, steht vor dem ersten Feld (WCAG 3.3.2, 4.9.8) ?>
+    <p class="vs-pflicht-hinweis"><?php echo htmlspecialchars(t('form_required_hint'), ENT_QUOTES, 'UTF-8'); ?></p>
 
         <!-- Foto -->
         <div class="qa-photo-zone" id="qaPhotoZone" onclick="document.getElementById('bild').click()">
@@ -308,7 +311,8 @@ include 'header_next_page.php';
             <input type="text" name="name" id="name" class="qa-input"
                    placeholder="<?php echo htmlspecialchars(tn('quick_name_placeholder', 'z. B. Kopfhörer, Bohrmaschine, Ring')); ?>"
                    value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>"
-                   required autofocus>
+                   required autofocus<?php echo vsFeldFehlerAttr($errors, 'name'); ?>>
+            <?php echo vsFeldFehlerText($errors, 'name'); ?>
         </div>
 
         <!-- Barcode / ISBN (seit 4.9): Scan fuellt Name und Notiz aus der Buch-/Produktsuche -->
@@ -361,7 +365,8 @@ include 'header_next_page.php';
             <label class="qa-label" for="preis">💰 <?php echo t('form_price'); ?></label>
             <input type="number" name="preis" id="preis" class="qa-input"
                    placeholder="0.00" step="0.01" min="0"
-                   value="<?php echo htmlspecialchars($_POST['preis'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars($_POST['preis'] ?? ''); ?>"<?php echo vsFeldFehlerAttr($errors, 'preis'); ?>>
+            <?php echo vsFeldFehlerText($errors, 'preis'); ?>
         </div>
 
         <!-- Notiz (optional, eingeklappt) -->

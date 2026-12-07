@@ -128,6 +128,7 @@ if ($gespeicherteCodes && TOTP::brauchtUmstellung($gespeicherteCodes)) {
         ->execute([json_encode($gespeicherteCodes), $_SESSION['user_id']]);
 }
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include __DIR__ . '/header_next_page.php';
 ?>
 <div class="vs-page-content" style="max-width:760px">
@@ -208,7 +209,7 @@ include __DIR__ . '/header_next_page.php';
             <div class="form-group" style="max-width:240px">
                 <label for="totp_code"><?php echo t('2fa_code_label'); ?></label>
                 <input type="text" id="totp_code" name="totp_code" class="form-control"
-                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                       inputmode="numeric" maxlength="9" autocomplete="one-time-code"
                        autofocus required
                        style="font-size:1.2rem;letter-spacing:.2em;text-align:center">
             </div>
@@ -251,7 +252,7 @@ include __DIR__ . '/header_next_page.php';
             <div class="form-group" style="max-width:240px">
                 <label for="totp_code_backup"><?php echo t('2fa_disable_code_label'); ?></label>
                 <input type="text" id="totp_code_backup" name="totp_code" class="form-control"
-                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                       inputmode="numeric" maxlength="9" autocomplete="one-time-code"
                        required
                        style="font-size:1.2rem;letter-spacing:.2em;text-align:center">
             </div>
@@ -275,7 +276,7 @@ include __DIR__ . '/header_next_page.php';
             <div class="form-group" style="max-width:240px">
                 <label for="totp_code_off"><?php echo t('2fa_disable_code_label'); ?></label>
                 <input type="text" id="totp_code_off" name="totp_code" class="form-control"
-                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                       inputmode="numeric" maxlength="9" autocomplete="one-time-code"
                        autofocus required
                        style="font-size:1.2rem;letter-spacing:.2em;text-align:center">
             </div>

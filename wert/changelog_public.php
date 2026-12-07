@@ -76,10 +76,10 @@ $clLang = $_SESSION['lang'] ?? 'de';
     font-family: monospace;
 }
 
-.version-tag.latest { color: #0284c7; }
+.version-tag.latest { color: #0369a1; }  /* WCAG 1.4.3: #0284c7 hatte 4,1:1 */
 
 .latest-badge {
-    background: linear-gradient(135deg, #0284c7, #06b6d4);
+    background: linear-gradient(135deg, #0369a1, #0e7490);  /* weiss auf #06b6d4 hatte 2,4:1 */
     color: white;
     font-size: 10px;
     font-weight: 700;
@@ -89,7 +89,7 @@ $clLang = $_SESSION['lang'] ?? 'de';
 
 .version-date {
     font-size: 12px;
-    color: #94a3b8;
+    color: #64748b;  /* WCAG 1.4.3: #94a3b8 hatte 2,6:1 */
     margin-left: auto;
 }
 
@@ -126,13 +126,15 @@ $clLang = $_SESSION['lang'] ?? 'de';
     font-size: 13px;
     color: #334155;
     line-height: 1.5;
+    min-width: 0;
+    overflow-wrap: anywhere;   /* WCAG 1.4.10: lange Dateinamen sprengten 320 px */
 }
 
 .back-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #0284c7;
+    color: #0369a1;
     text-decoration: none;
     font-size: 13px;
     margin-bottom: 20px;

@@ -125,7 +125,7 @@ $_searchVal = htmlspecialchars($currentFilters['search'] ?? $_GET['search'] ?? '
     </div>
 
     <nav class="vs-rail-nav" aria-label="<?php echo tn('nav_aria_menu', 'Hauptmenü'); ?>">
-        <a class="vs-rail-btn vs-rail-on" href="index.php"
+        <a class="vs-rail-btn vs-rail-on" href="index.php" aria-current="page"
            title="<?php echo tn('page_overview', 'Übersicht'); ?>" aria-label="<?php echo tn('page_overview', 'Übersicht'); ?>">
             <i class="ti ti-layout-cards" aria-hidden="true"></i>
         </a>
@@ -242,7 +242,8 @@ $_searchVal = htmlspecialchars($currentFilters['search'] ?? $_GET['search'] ?? '
             </div>
 
             <?php if (function_exists('canEdit') && canEdit()): ?>
-            <a href="add.php" class="vs-add-btn" aria-label="<?php echo tn('nav_new_item', 'Neuer Gegenstand'); ?>">
+            <?php // Kein aria-label: der sichtbare Text ist der Name (WCAG 2.5.3, 4.9.8) ?>
+            <a href="add.php" class="vs-add-btn">
                 <i class="ti ti-plus" aria-hidden="true"></i>
                 <?php echo tn('nav_add', 'Hinzufügen'); ?>
             </a>

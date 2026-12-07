@@ -445,7 +445,9 @@ const helpStyles = `
         text-align: right;
     }
     @media (max-width: 600px) {
-        .context-help-button { width: 44px; height: 44px; bottom: 20px; right: 20px; }
+        /* bottom 76px: unten liegt hier die Navigationsleiste (60 px, css/next.css);
+           mit 20px deckte der Knopf "Mehr" bis auf 12 px zu (WCAG 2.5.8, Schritt 7) */
+        .context-help-button { width: 44px; height: 44px; bottom: 76px; right: 20px; }
     }
 `;
 

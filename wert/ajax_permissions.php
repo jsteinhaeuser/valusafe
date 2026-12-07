@@ -17,7 +17,7 @@ header('Content-Type: application/json; charset=utf-8');
 // Auth
 if (!isLoggedIn() || !isAdmin()) {  // OWASP-A07-005
     ob_end_clean();
-    echo json_encode(['ok' => false, 'error' => 'Kein Zugriff']);
+    echo json_encode(['ok' => false, 'error_key' => 'perm_err_access', 'error' => vsUebersetzt('perm_err_access', 'Kein Zugriff')]);
     exit;
 }
 
@@ -25,7 +25,7 @@ if (!isLoggedIn() || !isAdmin()) {  // OWASP-A07-005
 $token = $_POST['csrf_token'] ?? '';
 if (!Security::validateCSRFToken($token)) {
     ob_end_clean();
-    echo json_encode(['ok' => false, 'error' => 'Ungültige Anfrage']);
+    echo json_encode(['ok' => false, 'error_key' => 'perm_err_request', 'error' => vsUebersetzt('perm_err_request', 'Ungültige Anfrage')]);
     exit;
 }
 
@@ -38,7 +38,7 @@ $allowed_roles = ['edit', 'read']; // admin immer 1, nicht änderbar
 if (!preg_match('/^[a-z_]{3,40}$/', $action_key) || !in_array($role, $allowed_roles)
     || in_array($action_key, VS_RECHTE_AUSGEBLENDET, true)) {
     ob_end_clean();
-    echo json_encode(['ok' => false, 'error' => 'Ungültige Parameter']);
+    echo json_encode(['ok' => false, 'error_key' => 'perm_err_params', 'error' => vsUebersetzt('perm_err_params', 'Ungültige Parameter')]);
     exit;
 }
 
@@ -50,13 +50,13 @@ try {
     $row = $stmt->fetch();
     if (!$row) {
         ob_end_clean();
-        echo json_encode(['ok' => false, 'error' => 'Aktion nicht gefunden']);
+        echo json_encode(['ok' => false, 'error_key' => 'perm_err_action', 'error' => vsUebersetzt('perm_err_action', 'Aktion nicht gefunden')]);
         exit;
     }
     $locked = array_filter(array_map('trim', explode(',', $row['locked_for'] ?? '')));
     if (in_array($role, $locked)) {
         ob_end_clean();
-        echo json_encode(['ok' => false, 'error' => 'Diese Berechtigung kann nicht geändert werden']);
+        echo json_encode(['ok' => false, 'error_key' => 'perm_err_locked', 'error' => vsUebersetzt('perm_err_locked', 'Diese Berechtigung kann nicht geändert werden')]);
         exit;
     }
 
@@ -78,6 +78,6 @@ try {
     ob_end_clean();
     // Einzelheiten nur ins Protokoll, nicht in die Antwort (OWASP-A10-001)
     error_log('ajax_permissions: ' . $e->getMessage());
-    echo json_encode(['ok' => false, 'error' => 'DB-Fehler (Einzelheiten im Fehlerprotokoll)']);
+    echo json_encode(['ok' => false, 'error_key' => 'perm_err_db', 'error' => vsUebersetzt('perm_err_db', 'DB-Fehler (Einzelheiten im Fehlerprotokoll)')]);
 }
 exit;

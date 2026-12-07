@@ -4,13 +4,19 @@
  * Dynamische Berechtigungsverwaltung – Admin only.
  * Liest aus DB-Tabelle 'permissions', speichert per AJAX.
  */
-require_once '../db.php';
+// Wie alle Verwaltungsseiten ueber backend/config.php (laedt ../config.php,
+// ../db.php und backend/lang). Bis 4.9.8 stand hier nur ../db.php: dessen
+// require_once 'config.php' fand aus backend/ heraus backend/config.php, noch
+// vor dem Sitzungsstart - Backend-Sprache stand dann immer auf de, die Seite
+// war mit lang="de" ausgezeichnet, obwohl sie in der Benutzersprache erschien.
+require_once __DIR__ . '/config.php';
 require_once '../helpers.php';
 requireAdmin();
 
 define('PAGE_TITLE', t('perm_page_title'));
 $pageTitle = PAGE_TITLE;   // layout/header_next_page.php liest $pageTitle (4.9.5)
 $currentPage = basename(__FILE__);
+$vsSeiteHatH1 = true;   // eigene h1 unten, Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'layout/header_next_page.php';
 
 // Berechtigungen aus DB laden
@@ -137,7 +143,7 @@ $csrfToken = Security::generateCSRFToken();
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: var(--vs-accent);
+            color: var(--vs-accent-on-light);   /* auf --vs-accent-light, Midnight 3,76:1 mit --vs-accent */
         }
         .perm-table tbody td {
             padding: 11px 18px;
@@ -250,7 +256,7 @@ $csrfToken = Security::generateCSRFToken();
             font-size: 13px;
         }
         .role-admin  { background: var(--vs-danger-light); color: var(--vs-danger-text); }
-        .role-editor { background: var(--vs-accent-light); color: var(--vs-accent); }
+        .role-editor { background: var(--vs-accent-light); color: var(--vs-accent-on-light); }  /* Midnight 3,76:1 mit --vs-accent (Schritt 7) */
         .role-read   { background: var(--vs-success-light); color: var(--vs-success-text); }
 
         /* Toast */
@@ -304,7 +310,7 @@ $csrfToken = Security::generateCSRFToken();
         <div class="role-badge role-read"><i class="ti ti-eye"></i> <?php echo t('perm_reader_badge'); ?></div>
     </div>
 
-    <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+    <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;" tabindex="0" role="region" aria-label="<?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?>">
     <table class="perm-table" style="min-width:480px;">
         <thead>
             <tr>
@@ -394,6 +400,11 @@ $csrfToken = Security::generateCSRFToken();
 <div id="perm-toast" role="status" aria-live="polite"></div>
 
 <script>
+const PERM_FEHLER = <?php echo json_encode(array_combine(
+    ['perm_err_access', 'perm_err_request', 'perm_err_params', 'perm_err_action', 'perm_err_locked', 'perm_err_db'],
+    array_map('t', ['perm_err_access', 'perm_err_request', 'perm_err_params', 'perm_err_action', 'perm_err_locked', 'perm_err_db'])
+), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?>;
+
 (function() {
     const CSRF = <?php echo json_encode($csrfToken); ?>;
     const toast = document.getElementById('perm-toast');
@@ -440,7 +451,9 @@ $csrfToken = Security::generateCSRFToken();
                         this.checked = orig;
                         this.classList.add('error');
                         setTimeout(() => this.classList.remove('error'), 1200);
-                        showToast(data.error || <?php echo json_encode(t('perm_toast_error')); ?>, true);
+                        // Text in der Sprache dieser Seite (6d): die Antwort von ajax_permissions.php
+                        // kaeme in der Benutzersprache, die Verwaltung ist bei fr usw. englisch
+                        showToast((data.error_key && PERM_FEHLER[data.error_key]) || data.error || <?php echo json_encode(t('perm_toast_error')); ?>, true);
                     }
                 })
                 .catch(() => {

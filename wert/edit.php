@@ -203,6 +203,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = handleDatabaseError($e, 'update_item');
         }
     }
+    // Nach einem Fehler oder der Duplikat-Rueckfrage zeigte das Formular bis
+    // 4.9.8 wieder die gespeicherten Werte - die Eingaben waren weg
+    // (WCAG 3.3.7). Jetzt die eingegebenen Werte der bekannten Felder.
+    if (!empty($errors) || !empty($duplikatWarnung)) {
+        foreach ($_POST as $feld => $wert) {
+            if ($feld !== 'id' && is_string($wert) && array_key_exists($feld, $item)) {
+                $item[$feld] = $wert;
+            }
+        }
+    }
 }
 
 try {
@@ -220,6 +230,7 @@ try {
     die(t('error_loading_data'));
 }
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'header_next_page.php';
 ?>
 
@@ -460,7 +471,7 @@ include 'header_next_page.php';
     box-shadow: var(--vs-shadow-resting);
 }
 
-.activity-history h3 {
+.activity-history h2 {
     margin-top: 0;
     margin-bottom: 20px;
     color: #333;
@@ -509,7 +520,7 @@ include 'header_next_page.php';
 <?php echo showErrorMessages($errors); ?>
 
 <?php if (!empty($duplikatWarnung)): ?>
-<div style="
+<div role="alert" style="
     background: var(--vs-warning-light);
     border: 1px solid var(--vs-warning);
     border-left: 4px solid var(--vs-warning);
@@ -523,11 +534,10 @@ include 'header_next_page.php';
 ">
     <i class="ti ti-alert-triangle" style="font-size:22px;flex-shrink:0;color:var(--vs-warning);"></i>
     <div style="flex:1;">
-        <strong style="color:var(--vs-warning-text);">Mögliches Duplikat gefunden</strong><br>
+        <?php // uebersetzt (WCAG 3.1.2; 4.9.9) ?>
+        <strong style="color:var(--vs-warning-text);"><?php echo htmlspecialchars(t('dup_title')); ?></strong><br>
         <span style="font-size:13px; color:var(--vs-warning-text);">
-            Ein Gegenstand mit dem Namen <strong>„<?php echo htmlspecialchars($data['name']); ?>"</strong>
-            existiert in deiner Sammlung bereits.
-            Möchtest du den Namen trotzdem so speichern?
+            <?php echo sprintf(htmlspecialchars(t('dup_text_edit')), '<strong>„' . htmlspecialchars($data['name']) . '“</strong>'); ?>
         </span>
     </div>
     <form method="POST" action="" enctype="multipart/form-data" style="margin:0; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -564,13 +574,16 @@ include 'header_next_page.php';
 
 <form method="POST" action="" enctype="multipart/form-data" class="form-single" id="editForm">
     <?php echo Security::getCSRFInput(); ?>
+    <?php // Was "*" bedeutet, steht vor dem ersten Feld (WCAG 3.3.2, 4.9.8) ?>
+    <p class="vs-pflicht-hinweis"><?php echo htmlspecialchars(t('form_required_hint'), ENT_QUOTES, 'UTF-8'); ?></p>
     <input type="hidden" name="return_url" value="<?php echo htmlspecialchars($returnUrl); ?>">
     
     <div class="form-group">
         <label for="name"><?php echo t('form_name'); ?>: *</label>
         <input type="text" id="name" name="name" required maxlength="255"
                value="<?php echo htmlspecialchars($item['name']); ?>"
-               autofocus>
+               autofocus<?php echo vsFeldFehlerAttr($errors, 'name'); ?>>
+        <?php echo vsFeldFehlerText($errors, 'name'); ?>
     </div>
     
     <div class="form-group">
@@ -616,7 +629,8 @@ include 'header_next_page.php';
         <div class="form-group">
             <label for="kaufdatum"><?php echo t('form_purchase_date'); ?>:</label>
             <input type="date" id="kaufdatum" name="kaufdatum" 
-                   value="<?php echo htmlspecialchars($item['kaufdatum'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars($item['kaufdatum'] ?? ''); ?>"<?php echo vsFeldFehlerAttr($errors, 'kaufdatum'); ?>>
+            <?php echo vsFeldFehlerText($errors, 'kaufdatum'); ?>
         </div>
         
         <div class="form-group">
@@ -639,7 +653,8 @@ include 'header_next_page.php';
                inputmode="decimal"
                pattern="[0-9]*[.,]?[0-9]*"
                value="<?php echo htmlspecialchars($item['preis'] ?? ''); ?>"
-               placeholder="0.00">
+               placeholder="0.00"<?php echo vsFeldFehlerAttr($errors, 'preis'); ?>>
+        <?php echo vsFeldFehlerText($errors, 'preis'); ?>
         <small style="color: #666; font-size: 12px;"><?php echo t('price_decimal_hint'); ?></small>
     </div>
     
@@ -683,7 +698,7 @@ include 'header_next_page.php';
                        display: inline-flex; align-items: center; gap: 8px;">
             <i class="ti ti-sparkles" aria-hidden="true"></i> Marktwert schätzen (KI)
         </button>
-        <div id="marktwert-result" style="display:none; margin-top: 12px; padding: 14px;
+        <div id="marktwert-result" role="status" style="display:none; margin-top: 12px; padding: 14px;
              background: #f0f4ff; border: 1px solid #c7d2fe; border-radius: 10px; font-size: 14px;">
         </div>
     </div>
@@ -854,7 +869,7 @@ include 'header_next_page.php';
                 <i class="ti ti-vinyl" aria-hidden="true"></i> <?php echo htmlspecialchars(t('barcode_catno_button'), ENT_QUOTES, 'UTF-8'); ?>
             </button>
         </div>
-        <div id="isbn-lookup-result" style="display:none; margin-top:8px; padding:10px 12px; border-left:4px solid #16a34a; border-radius:4px; font-size:13px;"></div>
+        <div id="isbn-lookup-result" role="status" style="display:none; margin-top:8px; padding:10px 12px; border-left:4px solid #16a34a; border-radius:4px; font-size:13px;"></div>
     </div>
     
     <div class="form-group">
@@ -907,7 +922,7 @@ include 'header_next_page.php';
 <!-- Barcode Scanner Modal -->
 <div id="barcodeScannerModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; flex-direction:column; align-items:center; justify-content:center;">
     <div style="background:white; border-radius:12px; padding:20px; max-width:420px; width:95%; text-align:center;">
-        <h3 style="margin-bottom:12px;">📷 <?php echo t('barcode_scan_title'); ?></h3>
+        <h2 class="vs-wie-h3" style="margin-bottom:12px;">📷 <?php echo t('barcode_scan_title'); ?></h2>
         <div style="position:relative; width:100%; border-radius:8px; overflow:hidden; background:#000;">
             <video id="barcodeVideo" style="width:100%; display:block;" autoplay playsinline muted></video>
             <div style="position:absolute; top:50%; left:10%; right:10%; height:2px; background:rgba(52,152,219,0.8); transform:translateY(-50%); pointer-events:none;"></div>
@@ -948,7 +963,7 @@ try {
     if (!empty($history)):
 ?>
 <div class="activity-history">
-    <h3>📜 <?php echo t('activity_history_title'); ?></h3>
+    <h2 class="vs-wie-h3">📜 <?php echo t('activity_history_title'); ?></h2>
     <ul class="activity-list">
         <?php foreach ($history as $entry): ?>
             <li class="activity-item">

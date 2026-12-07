@@ -362,10 +362,15 @@ $loginLang  = in_array($_SESSION['lang'] ?? '', VS_SPRACHEN, true) ? $_SESSION['
         /* Sprachwahl unter dem Formular (4.3.33) */
         .login-lang {
             margin-top: 18px;
-            display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px;
             font-size: 12px; color: #5f5e5a;
         }
-        .login-lang a { color: #5f5e5a; text-decoration: none; padding: 2px 0; }
+        /* WCAG 2.5.8 (4.9.8): jede Sprache mind. 24 x 24 px Klickflaeche */
+        .login-lang a, .login-lang strong {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 24px; min-height: 24px; padding: 0 2px;
+        }
+        .login-lang a { color: #5f5e5a; text-decoration: none; }
         .login-lang a:hover, .login-lang a:focus { text-decoration: underline; }
         .login-lang strong { color: #444441; }
 

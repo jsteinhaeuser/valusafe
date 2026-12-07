@@ -100,7 +100,7 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
     
     <?php if (isset($error)): ?>
-        <div class="alert alert-danger">
+        <div class="alert alert-danger" role="alert">
             <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo t('syslog_error'); ?></strong> <?php echo htmlspecialchars($error); ?>
         </div>
     <?php endif; ?>
@@ -110,13 +110,17 @@ include 'layout/header_next_page.php';
         <div style="display: flex; gap: 15px; padding: 15px; background: var(--vs-surface-2); border-radius: 8px;">
             <strong><?php echo t('syslog_source'); ?>:</strong>
             <label style="cursor: pointer;">
-                <input type="radio" name="source" value="db" <?php echo $source === 'db' ? 'checked' : ''; ?> onchange="changeSource('db')">
+                <input type="radio" name="source" value="db" <?php echo $source === 'db' ? 'checked' : ''; ?>>
                 🗄️ <?php echo t('syslog_source_db'); ?>
             </label>
             <label style="cursor: pointer;">
-                <input type="radio" name="source" value="file" <?php echo $source === 'file' ? 'checked' : ''; ?> onchange="changeSource('file')">
+                <input type="radio" name="source" value="file" <?php echo $source === 'file' ? 'checked' : ''; ?>>
                 📄 <?php echo t('syslog_source_file'); ?>
             </label>
+            <?php // Quelle wechselt erst per Knopf (WCAG 3.2.2; 4.9.8) ?>
+            <button type="button" class="btn btn-secondary"
+                    aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(t('syslog_source'), ENT_QUOTES, 'UTF-8'); ?>"
+                    onclick="var q=document.querySelector('input[name=source]:checked'); if (q) { changeSource(q.value); }"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
             <?php /* Der Knopf "In DB importieren" ist entfallen: er verwies auf
                  migrate_security_logs.php, und diese Datei gibt es nicht. */ ?>
         </div>
@@ -185,11 +189,14 @@ include 'layout/header_next_page.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2><?php echo $activeTab === 'security' ? '<i class="ti ti-lock"></i> ' . t('syslog_tab_security') : '<i class="ti ti-chart-bar"></i> ' . t('syslog_tab_activity'); ?></h2>
             <div>
-                <select id="limitSelect" onchange="changeLimit()" aria-label="<?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>" class="form-control" style="width: auto; display: inline-block;">
+                <select id="limitSelect" aria-label="<?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>" class="form-control" style="width: auto; display: inline-block; min-height: 36px;">
                     <?php foreach ([25, 50, 100, 500] as $_n): ?>
                         <option value="<?php echo $_n; ?>" <?php echo $limit == $_n ? 'selected' : ''; ?>><?php echo sprintf(t('syslog_entries_n'), $_n); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php // Wechsel erst per Knopf (WCAG 3.2.2; 4.9.8) ?>
+                <button type="button" class="btn btn-secondary" onclick="changeLimit()"
+                        aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
             </div>
         </div>
         

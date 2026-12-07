@@ -94,6 +94,17 @@
         werkzeuge.appendChild(gruppe);
         werkzeuge.appendChild(knopf('', 'ti-arrow-back-up', T('js_crop_reset', 'Zurücksetzen'), zuruecksetzen, false));
 
+        // Verschieben und Zoomen ohne Ziehen (WCAG 2.5.7; 4.9.8) - vorher nur
+        // per Maus/Finger oder Pfeiltasten auf der Buehne, auf dem Handy also gar nicht
+        var rahmen = el('div', { 'class': 'vs-crop-ratios vs-crop-move', role: 'group', 'aria-label': T('js_crop_move_group', 'Rahmen verschieben und zoomen') });
+        rahmen.appendChild(knopf('', 'ti-arrow-left',  T('js_crop_move_left', 'Rahmen nach links'),  function () { schieben(-10, 0); }, true));
+        rahmen.appendChild(knopf('', 'ti-arrow-up',    T('js_crop_move_up', 'Rahmen nach oben'),     function () { schieben(0, -10); }, true));
+        rahmen.appendChild(knopf('', 'ti-arrow-down',  T('js_crop_move_down', 'Rahmen nach unten'),  function () { schieben(0, 10); }, true));
+        rahmen.appendChild(knopf('', 'ti-arrow-right', T('js_crop_move_right', 'Rahmen nach rechts'), function () { schieben(10, 0); }, true));
+        rahmen.appendChild(knopf('', 'ti-zoom-in',     T('js_crop_zoom_in', 'Vergrößern'),            function () { if (cropper) { cropper.zoom(0.1); } }, true));
+        rahmen.appendChild(knopf('', 'ti-zoom-out',    T('js_crop_zoom_out', 'Verkleinern'),          function () { if (cropper) { cropper.zoom(-0.1); } }, true));
+        werkzeuge.appendChild(rahmen);
+
         status = el('p', { 'class': 'vs-crop-status', role: 'status', 'aria-live': 'polite' });
 
         var aktionen = el('div', { 'class': 'vs-crop-actions' }, [
@@ -140,6 +151,10 @@
         drehung = 0;
         verhaeltnis(0);
         status.textContent = '';
+    }
+
+    function schieben(dx, dy) {
+        if (cropper) { verschieben(dx, dy); }
     }
 
     function verschieben(dx, dy) {

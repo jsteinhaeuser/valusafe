@@ -335,6 +335,7 @@ try {
     $stats = null;
 }
 
+$vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'header_next_page.php';
 ?>
 
@@ -363,7 +364,7 @@ include 'header_next_page.php';
     box-shadow: 0 6px 20px rgba(0,0,0,0.10);
 }
 
-.settings-card h3 {
+.settings-card h3:not(.settings-subtitle) {
     margin: 0 0 16px 0;
     font-size: 1rem;
     font-weight: 600;
@@ -381,11 +382,11 @@ include 'header_next_page.php';
 /* ── Abschnitte (4.5) ──────────────────────────────────────── */
 .settings-grid { grid-template-columns: 1fr; gap: 28px; }
 .settings-section { min-width: 0; }
-.settings-section-title { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 600; margin: 0 0 12px; padding: 0 0 8px; border-bottom: 1px solid var(--vs-border); color: var(--vs-text); }
+.settings-section h2.settings-section-title { line-height: 1.5; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 600; margin: 0 0 12px; padding: 0 0 8px; border-bottom: 1px solid var(--vs-border); color: var(--vs-text); }
 .settings-section__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; } /* gleich hohe Kacheln je Reihe */
-.settings-card h4.card-title { margin: 0 0 16px; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.settings-card h3.card-title { margin: 0 0 16px; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .settings-part { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vs-border); }
-h5.settings-subtitle { margin: 0 0 8px; }
+h3.settings-subtitle, h4.settings-subtitle { margin: 0 0 8px; }
 .privacy-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .role-buttons--row { flex-direction: row; flex-wrap: wrap; }
 .role-buttons--row form { flex: 1 1 220px; }
@@ -515,10 +516,10 @@ h5.settings-subtitle { margin: 0 0 8px; }
 <h1 class="vs-seitentitel"><i class="ti ti-settings" aria-hidden="true"></i> <?php echo t('settings_title'); ?></h1>
 
 <?php if ($message): ?>
-    <div class="success-message"><?php echo esc($message); ?></div>
+    <div class="success-message" role="status"><?php echo esc($message); ?></div>
 <?php endif; ?>
 <?php if ($error): ?>
-    <div class="error-message"><?php echo esc($error); ?></div>
+    <div class="error-message" role="alert"><?php echo esc($error); ?></div>
 <?php endif; ?>
 
 <?php if (isset($_SESSION['original_role'])): ?>
@@ -536,11 +537,13 @@ h5.settings-subtitle { margin: 0 0 8px; }
 
     <?php /* Aufbau seit 4.5 (Joerg 15.10.): vier Abschnitte mit Ueberschrift
              (Darstellung, Mein Konto, Meine Daten, Administration) statt
-             eines Rasters ungleich hoher Kacheln. Abschnitte = h3, Kacheln = h4. */ ?>
+             eines Rasters ungleich hoher Kacheln. Abschnitte = h3, Kacheln = h4.
+             WCAG Schritt 3 (nach 4.9.6): eine Ebene hoeher - Seitentitel h1,
+             Abschnitte h2, Kacheln h3, Unterpunkte h4. Aussehen unveraendert. */ ?>
     <section class="settings-section" aria-labelledby="sec-darstellung">
-    <h3 class="settings-section-title" id="sec-darstellung"><i class="ti ti-palette" aria-hidden="true"></i> <?php echo t('settings_appearance_title'); ?></h3>
+    <h2 class="settings-section-title" id="sec-darstellung"><i class="ti ti-palette" aria-hidden="true"></i> <?php echo t('settings_appearance_title'); ?></h2>
     <div class="settings-card">
-        <h4 class="settings-subtitle" id="theme-subtitle"><?php echo t('settings_theme_title'); ?></h4>
+        <h3 class="settings-subtitle" id="theme-subtitle"><?php echo t('settings_theme_title'); ?></h3>
         <div id="theme-status" role="status" aria-live="polite" style="font-size:13px; color:var(--vs-success); min-height:20px; margin-bottom:8px;"></div>
         <form method="POST" action="" id="theme-form">
             <?php echo Security::getCSRFInput(); ?>
@@ -707,12 +710,12 @@ h5.settings-subtitle { margin: 0 0 8px; }
     </section>
 
     <section class="settings-section" aria-labelledby="sec-konto">
-    <h3 class="settings-section-title" id="sec-konto"><i class="ti ti-user" aria-hidden="true"></i> <?php echo t('settings_section_account'); ?></h3>
+    <h2 class="settings-section-title" id="sec-konto"><i class="ti ti-user" aria-hidden="true"></i> <?php echo t('settings_section_account'); ?></h2>
     <div class="settings-section__grid">
 
     <!-- Profil: Avatar, Standard-Ersteller, Sitzung -->
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-user-circle" aria-hidden="true"></i> <?php echo t('nav_profile'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-user-circle" aria-hidden="true"></i> <?php echo t('nav_profile'); ?></h3>
 
         <!-- Avatar-Upload (unsichtbares Input, per Klick auf Avatar aktiviert) -->
         <form method="POST" enctype="multipart/form-data" id="avatarForm">
@@ -721,8 +724,22 @@ h5.settings-subtitle { margin: 0 0 8px; }
             <input type="file" name="avatar" id="avatarInput" aria-label="<?php echo htmlspecialchars(t('profile_avatar_change'), ENT_QUOTES, 'UTF-8'); ?>"
                    accept="image/jpeg,image/png,image/gif,image/webp,.heic,.heif"
                    style="display:none;"
-                   onchange="document.getElementById('avatarForm').submit();">
+                   onchange="vsAvatarGewaehlt(this)">
+            <?php // Hochladen erst per Knopf, nicht schon beim Auswaehlen der Datei (WCAG 3.2.2; 4.9.8) ?>
+            <p id="avatarGewaehlt" class="vs-avatar-gewaehlt" hidden>
+                <span id="avatarDateiname"></span>
+                <button type="submit" class="btn btn-primary" id="avatarHochladen"><?php echo htmlspecialchars(t('profile_avatar_upload'), ENT_QUOTES, 'UTF-8'); ?></button>
+            </p>
         </form>
+        <script>
+        function vsAvatarGewaehlt(feld) {
+            var box = document.getElementById('avatarGewaehlt');
+            if (!feld.files || !feld.files.length) { box.hidden = true; return; }
+            document.getElementById('avatarDateiname').textContent = feld.files[0].name;
+            box.hidden = false;
+            document.getElementById('avatarHochladen').focus();
+        }
+        </script>
 
         <div class="profil-avatar-wrap"
              onclick="document.getElementById('avatarInput').click()"
@@ -749,12 +766,16 @@ h5.settings-subtitle { margin: 0 0 8px; }
             </form>
             <?php endif; ?>
         </div>
+        <?php // Per Tastatur erreichbar: die Bildflaeche oben ist nur per Maus klickbar (WCAG 2.1.1; 4.9.8) ?>
+        <p style="text-align:center; margin:0 0 6px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('avatarInput').click()"><?php echo htmlspecialchars(t('profile_avatar_change'), ENT_QUOTES, 'UTF-8'); ?></button>
+        </p>
         <p style="font-size:12px; color:var(--vs-text-muted); text-align:center; margin:0 0 18px;">
             <?php echo t('profile_avatar_hint'); ?>
         </p>
 
         <div class="settings-part">
-        <h5 class="settings-subtitle"><?php echo t('settings_default_creator_title'); ?></h5>
+        <h4 class="settings-subtitle"><?php echo t('settings_default_creator_title'); ?></h4>
         <p style="font-size:13px; color:var(--vs-text-muted); margin-bottom:14px;"><?php echo t('settings_default_creator_description'); ?></p>
         <form method="POST" action="">
             <?php echo Security::getCSRFInput(); ?>
@@ -768,7 +789,7 @@ h5.settings-subtitle { margin: 0 0 8px; }
         </form>
         </div>
         <div class="settings-part">
-        <h5 class="settings-subtitle"><?php echo t('settings_security_session'); ?></h5>
+        <h4 class="settings-subtitle"><?php echo t('settings_security_session'); ?></h4>
         <div style="font-size:14px; line-height:2;">
             <div><i class="ti ti-user"></i> <strong><?php echo esc($_SESSION['username']); ?></strong>
                 <?php echo getRoleBadge(getUserRole()); ?>
@@ -784,7 +805,7 @@ h5.settings-subtitle { margin: 0 0 8px; }
 
     <!-- Anmeldung: Passwort + Zwei-Faktor -->
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-lock" aria-hidden="true"></i> <?php echo t('settings_signin_title'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-lock" aria-hidden="true"></i> <?php echo t('settings_signin_title'); ?></h3>
         <!-- Passwort ändern -->
         <?php if (!$darfPasswort): ?>
         <p style="font-size:13px; color:var(--vs-text-muted); margin:0;">
@@ -827,7 +848,7 @@ h5.settings-subtitle { margin: 0 0 8px; }
         $_2faAn  = !empty($_2faRow['totp_enabled']);
         ?>
         <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--vs-border);">
-            <h5 style="font-size:14px; margin:0 0 6px;"><i class="ti ti-shield-check" aria-hidden="true"></i> <?php echo t('2fa_page_title'); ?></h5>
+            <h4 style="font-size:14px; font-weight:700; margin:0 0 6px;"><i class="ti ti-shield-check" aria-hidden="true"></i> <?php echo t('2fa_page_title'); ?></h4>
             <p style="font-size:13px; color:var(--vs-text-muted); margin:0 0 10px;">
                 <?php echo $_2faAn ? t('2fa_status_active') : t('2fa_status_inactive'); ?>
             </p>
@@ -840,11 +861,11 @@ h5.settings-subtitle { margin: 0 0 8px; }
     </section>
 
     <section class="settings-section" aria-labelledby="sec-daten">
-    <h3 class="settings-section-title" id="sec-daten"><i class="ti ti-database" aria-hidden="true"></i> <?php echo t('settings_section_data'); ?></h3>
+    <h2 class="settings-section-title" id="sec-daten"><i class="ti ti-database" aria-hidden="true"></i> <?php echo t('settings_section_data'); ?></h2>
     <div class="settings-section__grid">
     <!-- Statistiken -->
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-chart-bar"></i> <?php echo t('nav_stats'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-chart-bar"></i> <?php echo t('nav_stats'); ?></h3>
         <?php if ($stats): ?>
         <div class="stat-mini-grid">
             <div class="stat-mini">
@@ -872,14 +893,14 @@ h5.settings-subtitle { margin: 0 0 8px; }
 
     <!-- Backup -->
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-device-floppy"></i> Backup</h4>
+        <h3 class="card-title"><i class="ti ti-device-floppy"></i> Backup</h3>
         <p style="font-size:13px; color:var(--vs-text-muted); margin-bottom:16px;"><?php echo t('settings_backup_description'); ?></p>
         <a href="backend/backup.php" class="vs-btn vs-btn-secondary"><?php echo t('settings_backup_link'); ?></a>
     </div>
 
     <!-- DSGVO: Datenschutz & Meine Daten -->
     <div class="settings-card settings-card--wide">
-        <h4 class="card-title"><i class="ti ti-shield-lock"></i> <?php echo t('settings_privacy_title'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-shield-lock"></i> <?php echo t('settings_privacy_title'); ?></h3>
         <p style="font-size:13px; color:var(--vs-text-muted); margin-bottom:20px;">
             <?php echo t('settings_privacy_desc'); ?>
         </p>
@@ -932,7 +953,7 @@ h5.settings-subtitle { margin: 0 0 8px; }
     <?php if ($darfKontoLoeschen): ?>
     <div id="deleteAccountModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; padding:20px;">
         <div style="background:var(--vs-surface); border-radius:16px; padding:32px; max-width:460px; width:100%; box-shadow:0 16px 48px rgba(0,0,0,0.2);">
-            <h3 style="margin:0 0 12px; color:var(--vs-wcag-danger);"><i class="ti ti-alert-triangle"></i> <?php echo t('settings_delete_confirm_title'); ?></h3>
+            <h2 style="margin:0 0 12px; padding:0; border:0; font-weight:500; line-height:1.5; color:var(--vs-wcag-danger);"><i class="ti ti-alert-triangle"></i> <?php echo t('settings_delete_confirm_title'); ?></h2>
             <p style="font-size:14px; color:var(--vs-text-muted); margin-bottom:20px;">
                 <?php echo t('settings_delete_confirm_desc'); ?>
                 <strong><?php echo esc($_SESSION['username']); ?></strong>
@@ -965,13 +986,13 @@ h5.settings-subtitle { margin: 0 0 8px; }
 
     <?php if (isAdmin() && !isset($_SESSION['original_role'])): ?>
     <section class="settings-section" aria-labelledby="sec-admin">
-    <h3 class="settings-section-title" id="sec-admin"><i class="ti ti-tool" aria-hidden="true"></i> <?php echo t('settings_section_admin'); ?></h3>
+    <h2 class="settings-section-title" id="sec-admin"><i class="ti ti-tool" aria-hidden="true"></i> <?php echo t('settings_section_admin'); ?></h2>
     <?php /* Zwei Kacheln wie in den anderen Abschnitten (Joerg 02.11.): bis 4.7
              eine Kachel ueber die volle Breite, deren zwei Knoepfe je die halbe
              Seite fuellten - grosse weisse Flaechen ohne Funktion. */ ?>
     <div class="settings-section__grid">
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-tool"></i> <?php echo t('settings_role_switch'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-tool"></i> <?php echo t('settings_role_switch'); ?></h3>
         <p style="font-size:13px; color:var(--vs-text-muted); margin-bottom:14px;"><?php echo t('settings_role_switch_desc'); ?></p>
         <div class="role-buttons">
             <form method="POST" action="switch_role.php" style="margin:0;">
@@ -994,7 +1015,7 @@ h5.settings-subtitle { margin: 0 0 8px; }
           // (SuperAdmin, ohne SuperAdmin auf der Instanz der Admin),
           // update.php darfSuperAdminAktionen(), der Rest jeder Admin. ?>
     <div class="settings-card">
-        <h4 class="card-title"><i class="ti ti-layout-dashboard"></i> <?php echo t('settings_admin_links'); ?></h4>
+        <h3 class="card-title"><i class="ti ti-layout-dashboard"></i> <?php echo t('settings_admin_links'); ?></h3>
         <p style="font-size:13px; color:var(--vs-text-muted); margin-bottom:14px;"><?php echo t('settings_admin_links_desc'); ?></p>
         <nav class="admin-links" aria-label="<?php echo htmlspecialchars(t('settings_admin_links'), ENT_QUOTES, 'UTF-8'); ?>">
             <a class="role-btn" href="backend/index.php"><i class="ti ti-settings-2" aria-hidden="true"></i> <span><?php echo tn('nav_admin', 'Admin'); ?></span></a>

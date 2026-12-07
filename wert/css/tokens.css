@@ -30,6 +30,7 @@
   --vs-wcag-value:      #1a6fb5;   /* Werte/Preise in Blau */
   --vs-wcag-info:       #1e3a8a;   /* Info-Badge */
   --vs-wcag-success:    #166534;   /* Betraege in Gruen */
+  --vs-wcag-warning:    #9a4f00;   /* Warntext in Orange, 4.9.9: dunkler als --vs-warning, damit auch auf --vs-surface-2 >= 5:1 */
   --vs-wcag-danger:     #c0392b;   /* Warntext in Rot (= --vs-danger) */
 
   /* Oberflächen */

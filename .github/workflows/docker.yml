@@ -55,7 +55,7 @@ jobs:
         env:
           VALUSAFE_IMAGE: valusafe:test
         run: |
-          printf 'DB_PASS=ci-db-pass\nDB_ROOT_PASS=ci-root-pass\nADMIN_USER=admin\n' > .env
+          printf 'DB_PASS=ci-db-pass\nDB_ROOT_PASS=ci-root-pass\nADMIN_USER=admin\nADMIN_PASS=ci-admin-pass\n' > .env
           docker compose up -d
 
       - name: Anmeldeseite und Administratorkonto
@@ -78,11 +78,58 @@ jobs:
             case "$c" in 403|404) ;; *) exit 1 ;; esac
           done
 
+      # Barrierefreiheit (seit 4.9.9): axe-core 4.14.1 mit den Regeln fuer
+      # WCAG 2.0/2.1/2.2 A und AA, angemeldet mit dem CI-Konto, auf
+      # Testdaten (.github/a11y/testdaten.sql). Navy: alle Seiten bei 1280
+      # und 320 px (dort auch: kein waagerechtes Scrollen); die anderen sechs
+      # Themes sowie Franzoesisch und Englisch: Kernseiten. Ein Befund macht
+      # den Lauf rot. axe findet nicht alles (Screenreader-Ausgabe, Ablauf,
+      # Ziehbewegungen) - "gruen" heisst nicht "barrierefrei".
+      - name: Barrierefreiheit (axe-core)
+        id: axe
+        working-directory: .github/a11y
+        env:
+          VS_URL: http://localhost:8080
+          VS_USER: admin
+          VS_PASS: ci-admin-pass
+          VS_ERGEBNIS: ${{ github.workspace }}/axe/axe-ergebnis.json
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/axe"
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sql() { (cd "$GITHUB_WORKSPACE/docker" && VALUSAFE_IMAGE=valusafe:test \
+            docker compose exec -T db mariadb -uwertsachen -pci-db-pass wertsachen -e "$1"); }
+          sql "$(cat testdaten.sql)"
+          rc=0
+          theme() { sql "UPDATE users SET theme='$1', lang='de' WHERE username='admin'"; }
+          theme navy;     node axe_pruefen.mjs --theme navy --sprache de --seiten alle --breiten 1280,320 || rc=1
+          for t in midnight cloud ocean mint glass emerald; do
+            theme "$t";   node axe_pruefen.mjs --theme "$t" --sprache de --seiten kern || rc=1
+          done
+          theme navy
+          for l in fr en; do
+            node axe_pruefen.mjs --theme navy --sprache "$l" --seiten kern || rc=1
+          done
+          node axe_pruefen.mjs --zusammenfassung >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: axe-Ergebnis hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-ergebnis
+          path: axe/
+          if-no-files-found: ignore
+
       # OWASP ZAP Baseline: Spider ohne Anmeldung, nur passive Pruefungen
       # (Header, Cookies, Informationslecks). Greift nichts an. Regeln in
       # .zap/rules.tsv: FAIL macht den Lauf rot, Warnungen nicht (-I).
       # Bericht in der Zusammenfassung des Laufs und als Download (zap-bericht).
+      # Laeuft auch, wenn nur axe rot ist - ein Barrierefreiheitsbefund soll
+      # die Sicherheitspruefung nicht verdecken. Nicht, wenn schon der
+      # Start gescheitert ist (dann ist axe "skipped").
       - name: OWASP ZAP Baseline
+        if: ${{ !cancelled() && (success() || steps.axe.outcome == 'failure') }}
         run: |
           mkdir -p zap && chmod 777 zap
           cp .zap/rules.tsv zap/rules.tsv

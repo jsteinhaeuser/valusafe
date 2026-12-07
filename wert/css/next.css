@@ -110,6 +110,12 @@ body.vs-next > main            { padding: 0; min-height: auto; box-shadow: none;
     font-size: 14px; font-weight: 600;
     color: var(--vs-text); white-space: nowrap;
 }
+/* Seitentitel der Verwaltung als h1 (WCAG Schritt 3): sieht aus wie der span */
+h1.vs-context-h1 { margin: 0; padding: 0; border: 0; line-height: inherit; letter-spacing: normal; background: none; }
+/* Zwischenueberschriften, die frueher h3 waren (WCAG Schritt 3: keine Spruenge
+   h1 -> h3) - sehen weiter aus wie h3, ohne die Linie der Seiten-h2 */
+.vs-page-content h2.vs-wie-h3 { font-size: var(--vs-text-lg); font-weight: var(--vs-weight-medium); line-height: 1.5; padding-bottom: 0; border-bottom: 0; }
+:where(h2.vs-wie-h3) { margin-top: 1em; margin-bottom: 1em; }
 /* Name + Versionsnummer untereinander (header_next.php). Frueher als
    style-Attribut - das schlug die Handy-Regel .vs-context{display:none}
    und schob den Export-Knopf aus dem Bild (Testinstanz 27.11., 4.9.6) */
@@ -278,6 +284,7 @@ body.vs-next > main            { padding: 0; min-height: auto; box-shadow: none;
     font-size: 11px; font-weight: 600; line-height: 1;
     padding: 4px 7px; border-radius: 10px;
     display: flex; align-items: center; gap: 3px;
+    min-height: 24px; min-width: 24px; box-sizing: border-box;   /* WCAG 2.5.8 (4.9.8) */
 }
 .vs-mcard-photo-badge i { font-size: 12px; }
 /* Bilderzahl als Link zu den Bildern im Bearbeiten (4.9.4, wie Valu-Basic) */
@@ -325,8 +332,8 @@ a.vs-mcard-photo-badge:hover { background: var(--vs-accent, #185fa5); }
 .vs-mcard-cat {
     font-size: 11px; color: var(--vs-text-muted);
     background: var(--vs-bg); border-radius: 10px;
-    padding: 2px 8px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis; max-width: 80px;
+    padding: 2px 8px; min-width: 0;
+    overflow-wrap: anywhere;   /* WCAG 1.4.10 (Schritt 7): war max-width 80px mit "...", "Musikinstrumente" abgeschnitten */
 }
 .vs-mcard-price {
     font-size: 12px; font-weight: 700;
@@ -426,7 +433,7 @@ body.vs-next .pagination-container { background: transparent; padding: 12px 0; }
     .vs-masonry                { columns: 2; }
     /* Elf Kategorien brauchen als Chips vier Zeilen; das Auswahlfeld eine halbe */
     .vs-chips                  { display: none; }
-    .vs-catselect              { display: inline-block; }
+    .vs-catselect              { display: inline-flex; }
     /* Die Leiste stand auf flex ohne Umbruch: "Versteckte anzeigen" lief schon
        vor dem dritten Bedienelement aus dem Bild. */
     .vs-gtoolbar-r             { flex-wrap: wrap; row-gap: 8px; }
@@ -447,6 +454,9 @@ body.vs-next .pagination-container { background: transparent; padding: 12px 0; }
     }
     /* Inhalt endet ueber der Leiste, damit sie nichts verdeckt */
     .vs-main { padding-bottom: 60px; }
+    /* Fokus nicht verdeckt (WCAG 2.4.11, 4.9.8): wer mit Tab weitergeht,
+       landet nicht unter der Leiste unten (60 px) oder dem Plus-Knopf. */
+    html, .vs-gallery, .vs-page-content { scroll-padding-bottom: 84px; }
     body.vs-next .bulk-actions-bar { bottom: 72px; }
 
     /* "Mehr": die Icon-Leiste als Schublade mit Beschriftung */
@@ -496,6 +506,8 @@ body.vs-next .pagination-container { background: transparent; padding: 12px 0; }
     .vs-add-btn { display: none; } /* FAB übernimmt das */
     .vs-quick-btn { display: none; }
     .vs-context { display: none; }
+    /* Die h1 bleibt fuer Screenreader da, nur unsichtbar (wie .sr-only) */
+    h1.vs-context-h1 { display: block; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 }
 
 @media (max-width: 400px) {
@@ -520,7 +532,9 @@ body.vs-next .pagination-container { background: transparent; padding: 12px 0; }
     font-family: inherit;
     flex: 1 1 auto; min-width: 0; /* Breite nach Text: "Versicherungen" braucht mehr */
 }
-.vs-bnav-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* WCAG 1.4.12 (Schritt 7): mit erhoehten Textabstaenden wurden die Beschriftungen bei 320 px
+   mit "..." gekuerzt. Jetzt Umbruch; bei normalem Abstand passen sie weiter in eine Zeile. */
+.vs-bnav-text { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
 .vs-bnav-btn.vs-bnav-on { color: var(--vs-accent); }
 .vs-bnav-btn i { font-size: 22px; }
 
@@ -744,6 +758,23 @@ body.vs-next .pagination-container { background: transparent; padding: 12px 0; }
     font-size: var(--vs-text-sm);
     margin-bottom: var(--vs-sp-4);
 }
+.error-message-titel { margin: 0 0 var(--vs-sp-1, 4px); }
+.error-message ul { margin: 0; padding-left: 1.2em; }
+/* Links zu den Feldern (4.9.9): mind. 24 px hoch (WCAG 2.5.8) */
+.error-message a, .qa-errors a { display: inline-block; min-height: 24px; line-height: 24px; color: inherit; text-decoration: underline; }
+/* Sortierknopf im Tabellenkopf: sieht aus wie der Kopftext (4.9.8) */
+.vs-sort-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit;
+               text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: inherit; min-height: 24px; }
+/* Anwenden-Knopf neben Auswahlfeldern (4.9.8, WCAG 3.2.2) */
+.vs-anwenden-gruppe { gap: 6px; align-items: center; }   /* display steuert .vs-catselect */
+.vs-anwenden-btn { font-size: 13px; padding: 6px 12px; min-height: 32px; }
+.vs-avatar-gewaehlt { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; font-size: 13px; }
+.vs-avatar-gewaehlt[hidden] { display: none; }
+/* Fehlermeldung direkt unter dem Feld (4.9.9, WCAG 3.3.1) */
+.vs-feld-fehler { margin: 4px 0 0; font-size: var(--vs-text-sm); font-weight: 600; color: var(--vs-wcag-danger, #c0392b); }   /* Midnight #f87171 */
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--vs-danger, #c0392b) !important; border-width: 2px; }
+/* Pflichtfeld-Erklaerung ueber dem Formular (4.9.8) */
+.vs-pflicht-hinweis { font-size: var(--vs-text-sm); color: var(--vs-text-muted); margin: 0 0 var(--vs-sp-3, 12px); }
 
 /* ── Bild-Lightbox ────────────────────────────────────────────── */
 .vs-lightbox {
@@ -957,6 +988,8 @@ a.vs-system-link:hover .widget-label {
 }
 .vs-skip:focus { top: 8px; outline: 3px solid var(--vs-text); outline-offset: 2px; }
 #hauptinhalt:focus { outline: none; }
+/* Scrollbereich ohne eigene Bedienelemente ist per Tab erreichbar (js/scrollbereich.js, 4.9.8) */
+#hauptinhalt[tabindex="0"]:focus-visible { outline: 3px solid var(--vs-accent); outline-offset: -3px; }
 
 a:focus-visible, button:focus-visible, summary:focus-visible,
 [role="button"]:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible,

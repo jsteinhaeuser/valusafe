@@ -8,7 +8,7 @@ require_once __DIR__ . '/helpers_loeschen.php';
 requireLogin();
 if (!function_exists('canDelete') || !canDelete()) {
     if (function_exists('redirectWithMessage')) {
-        redirectWithMessage('index.php', 'Löschen ist mit diesem Benutzerkonto nicht möglich.', 'error');
+        redirectWithMessage('index.php', t('del_not_allowed'), 'error');
     }
     header('Location: index.php');
     exit;
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         
         <h2><?php echo t('confirm_delete_item'); ?></h2>
         
-        <div class="error-message">
+        <div class="error-message" role="alert">
             <p><strong><?php echo t('confirm_delete'); ?></strong></p>
             <p><strong><?php echo t('field_name'); ?>:</strong> <?php echo htmlspecialchars($item['name']); ?></p>
         </div>
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrf_session = $_SESSION[CSRF_TOKEN_NAME] ?? '';
     if (empty($csrf_post) || empty($csrf_session) || !hash_equals($csrf_session, $csrf_post)) {
         http_response_code(403);
-        die('Ungültiges Sicherheits-Token. <a href="index.php">Zurück</a>');
+        die(htmlspecialchars(t('pwreset_csrf')) . ' <a href="index.php">' . htmlspecialchars(t('btn_back')) . '</a>');
     }
 }
 

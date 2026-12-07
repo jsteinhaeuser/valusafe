@@ -2,7 +2,7 @@
 /**
  * changelog_data.php — Auslieferungsfassung
  *
- * Erzeugt am 29.11.2026 11:06 von bin/changelog_export.php.
+ * Erzeugt am 07.12.2026 10:35 von bin/changelog_export.php.
  * NICHT von Hand aendern — Aenderungen gehoeren in die Projektchronik,
  * aus der diese Datei bei jedem Paketbau neu entsteht.
  *
@@ -12,6 +12,72 @@
  */
 
 return [
+    [
+        'version' => '4.9.9',
+        'date' => '2026-12-07',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Fünf Minuten bevor die Anmeldung wegen Untätigkeit endet, fragt ValuSafe nach, ob du angemeldet bleiben willst; wer auf der Seite tippt oder klickt, bleibt ohnehin angemeldet – lange Formulare gehen nicht mehr verloren. Fehler in Formularen stehen jetzt direkt am betroffenen Feld und sind übersetzt, und wer beim Bearbeiten einen Fehler macht, behält seine Eingaben. Meldungen nach dem Speichern werden vorgelesen, die Seiten „Passwort zurücksetzen“ und der Duplikat-Hinweis sind übersetzt.',
+                'text_en' => 'Accessibility: five minutes before your sign-in ends for inactivity, ValuSafe asks whether you want to stay signed in; typing or clicking on the page keeps you signed in anyway – long forms are no longer lost. Form errors now appear next to the field concerned and are translated, and a mistake while editing no longer discards what you entered. Messages after saving are announced, and the “reset password” page and the duplicate notice are translated.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit im Verwaltungsbereich: Die Seiten Wiederherstellen und Login-Security sowie Hinweise auf der Startseite sind jetzt übersetzt. Für Sprachen, in denen der Verwaltungsbereich englisch erscheint (alle außer Deutsch und Englisch), ist der englische Text jetzt als englisch ausgezeichnet – Screenreader lesen ihn mit der richtigen Aussprache vor.',
+                'text_en' => 'Accessibility in the admin area: the restore and login security pages and notices on the start page are now translated. For languages in which the admin area appears in English (all except German and English), the English text is now marked as English, so screen readers read it with the right pronunciation.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit im Verwaltungsbereich: Bei anderen Sprachen als Deutsch und Englisch ist die Verwaltung jetzt durchgehend englisch, auch Navigation, Knöpfe und Spaltenköpfe; bisher standen dort englische Texte neben Texten in der eingestellten Sprache. Die Seite Rechtevergabe folgt jetzt ebenfalls der Sprache der Verwaltung. Der Vorderbereich bleibt in der eingestellten Sprache.',
+                'text_en' => 'Accessibility in the admin area: for languages other than German and English the admin area is now entirely in English, including navigation, buttons and column headings; until now English texts stood next to texts in the selected language. The permissions page now also follows the language of the admin area. The rest of the app stays in the selected language.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Fehlermeldungen beim Hochladen von Bildern und Dateien, beim Speichern und auf der Seite Rechtevergabe erscheinen jetzt in der eingestellten Sprache, ebenso die E-Mail zum Zurücksetzen des Passworts. Die Seite Zugriff verweigert gibt ihre Sprache an.',
+                'text_en' => 'Accessibility: error messages when uploading images and files, when saving and on the permissions page now appear in the selected language, as does the password reset email. The access denied page now declares its language.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Auf schmalen Handys werden Menübeschriftungen, Kategorien und Dateinamen umbrochen statt abgeschnitten, und der Hilfe-Knopf in der Verwaltung verdeckt nicht mehr „Mehr“. Breite Tabellen lassen sich mit der Tastatur scrollen. Im Theme Midnight sind einige Beschriftungen und Knöpfe besser lesbar (Schnellerfassung, Aktivitäts-Log, Rechtevergabe, Öffentlicher Link), dazu die Versionsübersicht in allen Themes.',
+                'text_en' => 'Accessibility: on narrow phones, menu labels, categories and file names now wrap instead of being cut off, and the help button in the admin area no longer covers “More”. Wide tables can be scrolled with the keyboard. In the Midnight theme some labels and buttons are easier to read (quick entry, activity log, permissions, public link), as is the version history in all themes.'
+            ]
+        ]
+    ],
+    [
+        'version' => '4.9.8',
+        'date' => '2026-12-07',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Fehlermeldungen in Formularen werden jetzt vorgelesen und bekommen den Fokus, über jedem Formular steht, was das Sternchen bedeutet. Die Anmeldung mit zweitem Faktor und die Seite „Passwort vergessen“ sind übersetzt; ein Code aus der App darf Leerzeichen enthalten. Die Spalten der Liste lassen sich per Tastatur sortieren, die Diagramme der Statistik haben eine Beschreibung und die Werte als Tabelle. Im dunklen Theme Midnight waren einige Kästen auf den Seiten Backup, Wiederherstellen und QR-Codes kaum lesbar – behoben, ebenso blasse Grautöne im Aktivitäts-Log. Die installierte App lässt sich wieder ins Querformat drehen.',
+                'text_en' => 'Accessibility: form errors are now announced and receive focus, and every form says what the asterisk means. The two-factor sign-in and the “forgot password” page are translated; a code from the app may contain spaces. List columns can be sorted with the keyboard, and the statistics charts have a description and their values as a table. In the dark Midnight theme some boxes on the backup, restore and QR code pages were hard to read – fixed, as were pale greys in the activity log. The installed app can be turned to landscape again.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Alles, was bisher nur durch Ziehen ging, hat jetzt Knöpfe – die eigene Reihenfolge der Liste (▲ ▼ in der Tabellenansicht), die Spalten im Spalten-Manager, die Reihenfolge der Bilder (◀ ▶) sowie Verschieben und Zoomen beim Zuschneiden. Auswahlfelder in der Liste, auf der Seite QR-Codes und in den Protokollen wechseln die Seite erst mit „Anwenden“ bzw. „Anzeigen“, ein neues Profilbild wird erst mit „Hochladen“ gespeichert. Auf dem Handy sind die Knöpfe auf den Bildern (Hauptbild, Zuschneiden, Löschen) jetzt sichtbar. Wer auf Seite 2 oder später die eigene Reihenfolge änderte, brachte bisher die Reihenfolge durcheinander – behoben.',
+                'text_en' => 'Accessibility: everything that could only be done by dragging now has buttons – the custom order of the list (▲ ▼ in table view), the columns in the column manager, the order of images (◀ ▶), and moving and zooming when cropping. Drop-down lists in the item list, on the QR code page and in the logs only change the page after “Apply” or “Show”, and a new profile picture is only saved after “Upload”. On phones the buttons on images (main image, crop, delete) are now visible. Changing the custom order on page 2 or later used to mix up the order – fixed.'
+            ]
+        ]
+    ],
+    [
+        'version' => '4.9.7',
+        'date' => '2026-12-07',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Barrierefreiheit: Jede Seite hat jetzt genau eine Hauptüberschrift mit dem Seitentitel, und die Überschriften darunter folgen ohne Sprünge aufeinander – in der Verwaltung, im Dashboard, in den Einstellungen und auf den übrigen Seiten. Wer mit einem Screenreader arbeitet, kann so über die Überschriften gezielt durch eine Seite springen. Am Aussehen ändert sich nichts.',
+                'text_en' => 'Accessibility: every page now has exactly one main heading with the page title, and the headings below it follow on without skipping levels – in the admin area, on the dashboard, in the settings and on the other pages. Screen reader users can thus jump through a page by its headings. Nothing changes in how the pages look.'
+            ]
+        ]
+    ],
     [
         'version' => '4.9.6',
         'date' => '2026-11-29',
@@ -57,78 +123,6 @@ return [
                 'public' => true,
                 'text' => 'Barrierefreiheit: Beim Bearbeiten lassen sich die Bilder jetzt auch mit der Tastatur vergrößern; die Großansicht ist für Screenreader als Fenster erkennbar, und Esc führt zurück zum Bild. Übersicht, Neu, Bearbeiten, Einstellungen und Versicherungen haben eine Hauptüberschrift für Screenreader. Auf sehr schmalen Bildschirmen wird der Knopf „Schnell“ oben nicht mehr abgeschnitten.',
                 'text_en' => 'Accessibility: while editing, images can now also be enlarged with the keyboard; the large view is recognisable as a window for screen readers, and Esc returns to the image. Overview, new item, edit, settings and insurance now have a main heading for screen readers. On very narrow screens the “Quick” button at the top is no longer cut off.'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.4',
-        'date' => '2026-11-24',
-        'entries' => [
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Sicherheit: Zwei weitere Schutz-Header schirmen ValuSafe gegen fremde Fenster und Seiten ab. Server und Docker-Image nennen keine Versionsnummern von Apache und PHP mehr.',
-                'text_en' => 'Security: two more protective headers shield ValuSafe from other windows and sites. The server and the Docker image no longer reveal the Apache and PHP version numbers.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Übersicht: Die Bilderzahl auf einer Kachel führt jetzt direkt zu den Bildern in der Bearbeitung. Bisher öffnete sie die Detailansicht, die nur das Hauptbild zeigt. Wer nur lesen darf, sieht weiter nur die Anzahl.',
-                'text_en' => 'Overview: the image count on a tile now leads straight to the images on the edit page. Until now it opened the detail view, which shows only the main image. Users who may only read still see just the count.'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.3',
-        'date' => '2026-11-24',
-        'entries' => [
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Bilder hochladen: Wer mehrere Bilder auf einmal auswählt, bekommt sie jetzt zuverlässig hochgeladen – jedes Bild wird einzeln übertragen, mit Fortschritt pro Bild. Bisher konnte der Upload bei Servern mit kleiner Upload-Grenze ganz scheitern und nur einen unverständlichen Sicherheits-Fehler zeigen. Ist ein Bild zu groß, steht jetzt dabei, welches und wie viel der Server annimmt.',
-                'text_en' => 'Image upload: selecting several images at once now uploads them reliably – each image is sent separately, with progress per image. Previously the upload could fail entirely on servers with a small upload limit and show only an unclear security error. If an image is too large, the message now names it and states how much the server accepts.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Bild-Galerie (Verwaltung): Sie zeigt jetzt alle Bilder, nicht mehr nur das Hauptbild jedes Gegenstands.',
-                'text_en' => 'Image gallery (admin): it now shows all images, not only the main image of each item.'
-            ],
-            [
-                'type' => 'feature',
-                'public' => true,
-                'text' => 'Übersicht: Auf jeder Kachel steht neben dem Namen ein Bleistift. Er öffnet die Bearbeitung direkt, ohne Umweg über die Detailansicht. Er ist immer sichtbar, auch auf iPhone und iPad, und nur für Benutzer mit Bearbeitungsrecht.',
-                'text_en' => 'Overview: every tile now shows a pencil next to the name. It opens the edit page directly, without going through the detail view. It is always visible, also on iPhone and iPad, and only for users who may edit.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Rechte-Übersicht: Fest vergebene Rechte sind jetzt voll grün und tragen ein kleines Schloss. Bisher waren sie nur blass und sahen aus wie „nicht gesetzt“.',
-                'text_en' => 'Permissions overview: fixed permissions are now shown in full green with a small lock. Until now they were only pale and looked like “not set”.'
-            ],
-            [
-                'type' => 'feature',
-                'public' => true,
-                'text' => 'Schallplatten: Ältere LPs ohne Barcode lassen sich jetzt über ihre Katalognummer finden (steht auf dem Etikett oder dem Rücken, z. B. „SHVL 804“). Der neue Knopf „Katalognummer“ neben „Scannen“ sucht bei MusicBrainz und füllt Name, Notiz und Cover. Ein fehlender Zusatz wie „AS“ oder „-P“ stört nicht. Bei Musik nennt die Notiz jetzt auch das Land der Pressung.',
-                'text_en' => 'Records: older LPs without a barcode can now be found by their catalogue number (on the label or the spine, e.g. “SHVL 804”). The new “Catalogue no.” button next to “Scan” searches MusicBrainz and fills in name, notes and cover. A missing suffix such as “AS” or “-P” does not matter. For music, the notes now also name the country of the pressing.'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.2',
-        'date' => '2026-11-22',
-        'entries' => [
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Benutzerverwaltung: Auf Installationen ohne eingerichteten SuperAdmin kann der Admin wieder Benutzer anlegen und bearbeiten. Die Rechte-Übersicht zeigt jetzt, dass „Benutzer verwalten“ dem SuperAdmin vorbehalten ist, wo es einen gibt, und dass der Admin-Bereich für Editor und Leser grundsätzlich gesperrt ist. Neu: Der SuperAdmin kann in seinen Einstellungen Admins die Benutzerverwaltung freigeben; SuperAdmin-Konten bleiben dabei geschützt.',
-                'text_en' => 'User management: on installations without a SuperAdmin, the admin can create and edit users again. The permissions overview now shows that “Manage users” is reserved for the SuperAdmin where one exists, and that the admin area is always closed to editors and readers. New: the SuperAdmin can allow admins to manage users in the SuperAdmin settings; SuperAdmin accounts stay protected.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Docker: Der Container spielt Datenbank-Migrationen jetzt bei jedem Start selbst ein. Bisher musste nach einem neuen Image die Datenbank-Aktualisierung von Hand gestartet werden, obwohl die Hinweise zu Version 4.8 anderes sagten. Schlägt eine Migration fehl, startet der Container nicht und meldet den Fehler im Protokoll. Ausnahme: Auf Installationen von vor dem 26.09.2026, auf denen nie eine Migration lief, führt der Container nichts aus und zeigt eine Warnung; das weitere Vorgehen beschreibt die Docker-Anleitung (Abschnitt 10).',
-                'text_en' => 'Docker: the container now applies database migrations itself every time it starts. Until now the database update had to be started by hand after a new image, although the notes for version 4.8 said otherwise. If a migration fails, the container does not start and reports the error in its log. Exception: on installations set up before 26 September 2026 on which no migration ever ran, the container applies nothing and shows a warning; the Docker guide (section 10) explains what to do.'
             ],
             [
                 'type' => 'feature',

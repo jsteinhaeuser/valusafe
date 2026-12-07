@@ -34,7 +34,7 @@ Insurers ask three questions after a loss: what did you own, what was it worth, 
 - **Backups** of database, images and application files, with restore — also for moving to a new installation (backups from version 4.4 on)
 - **Ten languages**: German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Turkish, Irish (beta)
 - **Seven themes** to choose from, one of them dark
-- **Keyboard use**: skip-to-content link, visible focus, cards open with Enter; full WCAG 2.1 AA conformance is planned for version 5.0
+- **Keyboard use**: skip-to-content link, visible focus, cards open with Enter; full WCAG 2.2 AA conformance is planned for version 5.0
 - **Activity log** — who changed what, and when
 
 ## A few views

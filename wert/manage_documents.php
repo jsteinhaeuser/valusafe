@@ -159,11 +159,11 @@ include 'header_next_page.php';
 
 
 <?php if ($message): ?>
-    <div class="alert alert-success"><i class="ti ti-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
+    <div class="alert alert-success" role="status"><i class="ti ti-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="alert alert-danger"><i class="ti ti-circle-x"></i> <?php echo htmlspecialchars($error); ?></div>
+    <div class="alert alert-danger" role="alert"><i class="ti ti-circle-x"></i> <?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <div class="activity-timeline" style="margin-bottom:24px;">

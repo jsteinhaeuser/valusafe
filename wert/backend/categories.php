@@ -119,6 +119,7 @@ try {
 }
 
 // Layout laden
+$vsSeiteHatH1 = true;   // eigene h1 unten, Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'layout/header_next_page.php';
 ?>
 

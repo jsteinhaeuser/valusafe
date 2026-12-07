@@ -22,11 +22,13 @@ foreach (array_keys($availableSpalten) as $newSpalteId) {
 
 <div class="column-manager-modal" id="columnManagerModal">
     <div class="column-manager-overlay"></div>
-    <div class="column-manager-content">
+    <?php // Echter Dialog: Name, Fokus hinein und zurueck, Esc (WCAG 2.1.1, 2.4.3, 4.1.2; 4.9.8) ?>
+    <div class="column-manager-content" role="dialog" aria-modal="true" aria-labelledby="columnManagerTitle">
         <div class="column-manager-header">
-            <h3>📊 <?php echo htmlspecialchars(t('columns_title')); ?></h3>
-            <button type="button" class="column-manager-close" id="closeColumnManager">×</button>
+            <h3 id="columnManagerTitle"><span aria-hidden="true">📊</span> <?php echo htmlspecialchars(t('columns_title')); ?></h3>
+            <button type="button" class="column-manager-close" id="closeColumnManager" aria-label="<?php echo htmlspecialchars(t('btn_close'), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">×</span></button>
         </div>
+        <div class="sr-only" id="columnManagerStatus" role="status" aria-live="polite"></div>
         
         <div class="column-manager-body">
             <!-- Sortierbare Spalten-Liste -->
@@ -41,7 +43,12 @@ foreach (array_keys($availableSpalten) as $newSpalteId) {
                         ?>
                         <li class="column-item" data-column-id="<?php echo $spalteId; ?>">
                             <!-- Drag Handle -->
-                            <span class="column-drag-handle">≡</span>
+                            <span class="column-drag-handle" aria-hidden="true">≡</span>
+                            <?php // Ohne Ziehen sortieren (WCAG 2.5.7; 4.9.8) ?>
+                            <span class="column-move">
+                                <button type="button" class="column-move-up" aria-label="<?php echo htmlspecialchars(sprintf(t('columns_move_up'), $customLabel), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">▲</span></button>
+                                <button type="button" class="column-move-down" aria-label="<?php echo htmlspecialchars(sprintf(t('columns_move_down'), $customLabel), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">▼</span></button>
+                            </span>
                             
                             <!-- Icon -->
                             <span class="column-icon"><?php echo $spalte['icon']; ?></span>
@@ -54,6 +61,10 @@ foreach (array_keys($availableSpalten) as $newSpalteId) {
                                 <?php echo htmlspecialchars($customLabel); ?>
                             </span>
                             
+                            <?php if (!$isStandard): ?>
+                                <?php // Umbenennen auch ohne Doppelklick (WCAG 2.1.1; 4.9.8) ?>
+                                <button type="button" class="column-rename" aria-label="<?php echo htmlspecialchars(sprintf(t('columns_rename'), $customLabel), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">✏️</span></button>
+                            <?php endif; ?>
                             <?php if ($isStandard): ?>
                                 <span class="column-badge"><?php echo htmlspecialchars(t('columns_preset_standard')); ?></span>
                             <?php endif; ?>
@@ -220,6 +231,17 @@ foreach (array_keys($availableSpalten) as $newSpalteId) {
     border-top: 3px solid #667eea;
     margin-top: 8px;
 }
+
+/* Nach oben / nach unten, Umbenennen (4.9.8) - mind. 24 x 24 px */
+.column-move { display: inline-flex; gap: 2px; }
+.column-move button, .column-rename {
+    min-width: 24px; min-height: 24px; padding: 0 4px; line-height: 1; font-size: 11px;
+    border: 1px solid var(--vs-border-strong, #767676); border-radius: 4px;
+    background: var(--vs-surface, #fff); color: var(--vs-text, #222); cursor: pointer;
+}
+.column-rename { font-size: 13px; }
+.column-move button:disabled { opacity: .45; cursor: default; }
+.column-move button:hover:not(:disabled), .column-rename:hover { border-color: var(--vs-accent); color: var(--vs-accent); }
 
 /* Drag Handle */
 .column-drag-handle {
@@ -393,6 +415,32 @@ class ColumnManager {
         document.querySelectorAll('.column-label[data-editable="true"]').forEach(label => {
             label.addEventListener('dblclick', (e) => this.startEdit(e.target));
         });
+
+        // Knoepfe statt Ziehen / Doppelklick (4.9.8)
+        this.columnList.addEventListener('click', (e) => {
+            const hoch = e.target.closest('.column-move-up');
+            const runter = e.target.closest('.column-move-down');
+            const umbenennen = e.target.closest('.column-rename');
+            if (hoch || runter) { this.move((hoch || runter).closest('.column-item'), hoch ? -1 : 1, !!hoch); }
+            if (umbenennen) {
+                const label = umbenennen.closest('.column-item').querySelector('.column-label');
+                if (label) { this.umbenennenKnopf = umbenennen; this.startEdit(label); }
+            }
+        });
+        this.updateMoveButtons();
+
+        // Esc schliesst, Tab bleibt im Dialog
+        this.modal.addEventListener('keydown', (e) => {
+            if (!this.modal.classList.contains('active')) return;
+            if (e.key === 'Escape' && !e.target.closest('.editing')) { e.preventDefault(); this.close(); return; }
+            if (e.key !== 'Tab') return;
+            const ziele = [...this.modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [contenteditable="true"]')]
+                .filter(el => el.offsetParent !== null);
+            if (!ziele.length) return;
+            const erstes = ziele[0], letztes = ziele[ziele.length - 1];
+            if (e.shiftKey && document.activeElement === erstes) { e.preventDefault(); letztes.focus(); }
+            else if (!e.shiftKey && document.activeElement === letztes) { e.preventDefault(); erstes.focus(); }
+        });
         
         // Visibility Toggles
         document.querySelectorAll('.column-visibility').forEach(checkbox => {
@@ -446,19 +494,54 @@ class ColumnManager {
                     } else {
                         item.parentNode.insertBefore(this.draggedElement, item);
                     }
+                    this.updateMoveButtons();
                 }
             });
         });
     }
     
+    move(item, richtung, warHoch) {
+        if (!item) return;
+        const ziel = richtung < 0 ? item.previousElementSibling : item.nextElementSibling;
+        if (!ziel) return;
+        if (richtung < 0) { item.parentNode.insertBefore(item, ziel); }
+        else { item.parentNode.insertBefore(item, ziel.nextSibling); }
+        this.updateMoveButtons();
+        const alle = [...this.columnList.querySelectorAll('.column-item')];
+        const name = (item.querySelector('.column-label')?.textContent || '').trim();
+        const s = document.getElementById('columnManagerStatus');
+        if (s) {
+            s.textContent = '';
+            setTimeout(() => {
+                s.textContent = <?php echo json_encode(t('columns_moved'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
+                    .replace('%1$s', name).replace('%2$d', alle.indexOf(item) + 1).replace('%3$d', alle.length);
+            }, 50);
+        }
+        const gleich = item.querySelector(warHoch ? '.column-move-up' : '.column-move-down');
+        const anders = item.querySelector(warHoch ? '.column-move-down' : '.column-move-up');
+        (gleich && !gleich.disabled ? gleich : anders)?.focus();
+    }
+
+    updateMoveButtons() {
+        const alle = [...this.columnList.querySelectorAll('.column-item')];
+        alle.forEach((it, i) => {
+            const h = it.querySelector('.column-move-up'), r = it.querySelector('.column-move-down');
+            if (h) h.disabled = (i === 0);
+            if (r) r.disabled = (i === alle.length - 1);
+        });
+    }
+
     open() {
+        this.vorherFokus = document.activeElement;
         this.modal.classList.add('active');
         document.body.style.overflow = 'hidden';
+        document.getElementById('closeColumnManager')?.focus();
     }
     
     close() {
         this.modal.classList.remove('active');
         document.body.style.overflow = '';
+        if (this.vorherFokus && this.vorherFokus.focus) { try { this.vorherFokus.focus(); } catch (e) {} }
     }
     
     startEdit(labelElement) {
@@ -483,6 +566,8 @@ class ColumnManager {
             if (!save || !labelElement.textContent.trim()) {
                 labelElement.textContent = originalText;
             }
+            // Per Knopf gestartet: Fokus zurueck auf den Knopf (4.9.8)
+            if (this.umbenennenKnopf) { const k = this.umbenennenKnopf; this.umbenennenKnopf = null; setTimeout(() => k.focus(), 0); }
         };
         
         labelElement.addEventListener('blur', () => finishEdit(true), { once: true });

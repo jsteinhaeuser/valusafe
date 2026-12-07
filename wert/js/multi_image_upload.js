@@ -239,6 +239,17 @@ class MultiImageUpload {
                          alt="${_miuE(_miuT('js_img_alt', 'Bild %s', index + 1))}"
                          loading="lazy" draggable="false">
                 </button>
+                ${this.images.length > 1 ? `
+                <div class="image-move">
+                    <button type="button" class="image-move-btn image-move-links"
+                            onclick="multiImageUpload.moveImage(${index}, -1)" ${index === 0 ? 'disabled' : ''}
+                            aria-label="${_miuE(_miuT('js_img_move_left', 'Bild %s nach vorn', index + 1))}"
+                            title="${_miuE(_miuT('js_img_move_left', 'Bild %s nach vorn', index + 1))}"><span aria-hidden="true">◀</span></button>
+                    <button type="button" class="image-move-btn image-move-rechts"
+                            onclick="multiImageUpload.moveImage(${index}, 1)" ${index === this.images.length - 1 ? 'disabled' : ''}
+                            aria-label="${_miuE(_miuT('js_img_move_right', 'Bild %s nach hinten', index + 1))}"
+                            title="${_miuE(_miuT('js_img_move_right', 'Bild %s nach hinten', index + 1))}"><span aria-hidden="true">▶</span></button>
+                </div>` : ''}
                 <div class="image-actions">
                     ${!img.is_primary ? `
                     <button type="button" class="image-action-btn primary-btn" 
@@ -570,6 +581,37 @@ class MultiImageUpload {
         });
     }
     
+    // Reihenfolge ohne Ziehen (WCAG 2.5.7, 2.1.1; 4.9.8)
+    async moveImage(index, richtung) {
+        const ziel = index + richtung;
+        if (ziel < 0 || ziel >= this.images.length) return;
+        const newImages = [...this.images];
+        const [moved] = newImages.splice(index, 1);
+        newImages.splice(ziel, 0, moved);
+        this.images = newImages;
+        this.renderGallery();
+        // Fokus bleibt beim verschobenen Bild; am Rand der andere Pfeil
+        const item = document.querySelector(`.image-gallery-item[data-id="${moved.id}"]`);
+        if (item) {
+            const gleich = item.querySelector(richtung < 0 ? '.image-move-links' : '.image-move-rechts');
+            const anders = item.querySelector(richtung < 0 ? '.image-move-rechts' : '.image-move-links');
+            const f = (gleich && !gleich.disabled) ? gleich : anders;
+            if (f) f.focus();
+        }
+        let status = document.getElementById('miuStatus');
+        if (!status) {
+            status = document.createElement('div');
+            status.id = 'miuStatus';
+            status.className = 'sr-only';
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            document.body.appendChild(status);
+        }
+        status.textContent = '';
+        setTimeout(() => { status.textContent = _miuT('js_img_moved', 'Bild steht jetzt an Position %s von %s', ziel + 1, this.images.length); }, 50);
+        await this.saveOrder();
+    }
+
     async saveOrder() {
         const imageIds = this.images.map(img => img.id);
         

@@ -162,7 +162,7 @@ include 'layout/header_next_page.php';
     display: block;
     margin-bottom: 5px;
     font-weight: 600;
-    color: #555;
+    color: var(--vs-text-muted, #555);
     font-size: 14px;
 }
 
@@ -277,7 +277,7 @@ include 'layout/header_next_page.php';
 
 .activity-meta {
     font-size: 12px;
-    color: #999;
+    color: var(--vs-wcag-grey,#595959);
     margin-top: 5px;
 }
 
@@ -405,7 +405,9 @@ include 'layout/header_next_page.php';
 </div>
 
 <!-- Tabelle -->
-<div class="activity-table">
+<?php // Scrollt bei schmaler Ansicht waagrecht (Regel unten bei max-width) - per Tastatur
+      // erreichbar machen (WCAG 2.1.1, axe scrollable-region-focusable, Schritt 7) ?>
+<div class="activity-table" tabindex="0" role="region" aria-label="<?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?>">
     <table>
         <thead>
             <tr>
@@ -420,7 +422,7 @@ include 'layout/header_next_page.php';
         <tbody>
             <?php if (empty($logs)): ?>
                 <tr>
-                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--vs-wcag-grey,#595959);">
                         <?php echo t('log_no_entries'); ?>
                     </td>
                 </tr>
@@ -521,7 +523,7 @@ $vsBlaetterLink = fn(int $p) => htmlspecialchars('?' . http_build_query(array_fi
 <div class="form-actions" style="margin-top: 30px;">
     <a href="index.php" class="vs-btn vs-btn-secondary"><?php echo t('btn_back_to_overview'); ?></a>
     <?php if (darfSuperAdminAktionen()): ?>
-        <a href="cleanup_activity_logs.php" class="vs-btn vs-btn-danger" style="background: var(--vs-danger); color: var(--vs-surface);">
+        <a href="cleanup_activity_logs.php" class="vs-btn vs-btn-danger">
             <i class="ti ti-trash"></i> <?php echo t('log_cleanup_link'); ?>
         </a>
     <?php endif; ?>

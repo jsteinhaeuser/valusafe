@@ -209,6 +209,8 @@ try {
 ?>
 
     <script src="../js/context_help.js"></script>
+    <script src="../js/scrollbereich.js"></script>
 <?php include __DIR__ . '/../../components/vs_dialog.php'; ?>
+<?php include __DIR__ . '/../../components/sitzung_warnung.php'; ?>
 </body>
 </html>

@@ -124,7 +124,7 @@ include 'header_next_page.php';
 }
 
 .filter-section {
-    background: white;
+    background: var(--vs-surface);   /* war white - in Midnight heller Text auf Weiss (4.9.8) */
     padding: 20px;
     border-radius: 12px;
     margin-bottom: 25px;
@@ -142,7 +142,7 @@ include 'header_next_page.php';
     display: block;
     margin-bottom: 5px;
     font-weight: 600;
-    color: #555;
+    color: var(--vs-text-muted);
     font-size: 14px;
 }
 
@@ -156,7 +156,7 @@ include 'header_next_page.php';
 }
 
 .activity-table {
-    background: white;
+    background: var(--vs-surface);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -169,7 +169,7 @@ include 'header_next_page.php';
 
 .activity-table th {
     background: var(--primary-color, #3498db);
-    color: white;
+    color: var(--vs-accent-text, #fff);   /* Midnight: weiss auf Akzent nur 3,78:1 (4.9.8) */
     padding: 15px;
     text-align: left;
     font-weight: 600;
@@ -185,7 +185,7 @@ include 'header_next_page.php';
 }
 
 .activity-table tr:hover {
-    background: #f8f9fa;
+    background: var(--vs-surface-2, #f8f9fa);
 }
 
 .activity-icon {
@@ -226,7 +226,7 @@ include 'header_next_page.php';
 .activity-details {
     margin-top: 10px;
     padding: 10px;
-    background: #f8f9fa;
+    background: var(--vs-surface-2, #f8f9fa);
     border-radius: 6px;
     font-size: 13px;
 }
@@ -257,7 +257,7 @@ include 'header_next_page.php';
 
 .activity-meta {
     font-size: 12px;
-    color: #999;
+    color: var(--vs-text-muted);
     margin-top: 5px;
 }
 
@@ -294,13 +294,13 @@ include 'header_next_page.php';
 
 .pagination a:hover {
     background: var(--primary-color, #3498db);
-    color: white;
+    color: var(--vs-accent-text, #fff);   /* Midnight: weiss auf Akzent nur 3,78:1 (4.9.8) */
     border-color: var(--primary-color, #3498db);
 }
 
 .pagination .current {
     background: var(--primary-color, #3498db);
-    color: white;
+    color: var(--vs-accent-text, #fff);   /* Midnight: weiss auf Akzent nur 3,78:1 (4.9.8) */
     border-color: var(--primary-color, #3498db);
 }
 
@@ -322,7 +322,7 @@ include 'header_next_page.php';
 <div class="activity-log-header">
     <h2>📜 <?php echo t('page_activity_log'); ?></h2>
     <div>
-        <span style="color: #666;"><?php echo number_format($total); ?> <?php echo t('stats_entries'); ?></span>
+        <span style="color: var(--vs-text-muted);"><?php echo number_format($total); ?> <?php echo t('stats_entries'); ?></span>
     </div>
 </div>
 
@@ -385,7 +385,9 @@ include 'header_next_page.php';
 </div>
 
 <!-- Tabelle -->
-<div class="activity-table">
+<?php // Scrollt bei schmaler Ansicht waagrecht - per Tastatur erreichbar machen
+      // (WCAG 2.1.1, axe scrollable-region-focusable, Schritt 7) ?>
+<div class="activity-table" tabindex="0" role="region" aria-label="<?php echo htmlspecialchars(t('page_activity_log'), ENT_QUOTES, 'UTF-8'); ?>">
     <table>
         <thead>
             <tr>
@@ -400,7 +402,7 @@ include 'header_next_page.php';
         <tbody>
             <?php if (empty($logs)): ?>
                 <tr>
-                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--vs-text-muted);">
                         <?php echo t('log_no_entries'); ?>
                     </td>
                 </tr>

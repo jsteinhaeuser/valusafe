@@ -19,11 +19,14 @@ if (isset($_POST['action']) && $_POST['action'] === 'save_order' && canEdit()) {
         exit;
     }
     $ids = array_map('intval', $_POST['ids'] ?? []);
+    // Versatz der angezeigten Seite (4.9.8): bis 4.9.7 bekam Seite 2 wieder
+    // die Positionen ab 1 und mischte sich mit Seite 1.
+    $versatz = max(0, (int)($_POST['offset'] ?? 0));
     [$ownSql, $ownParams] = nurEigeneSql('');
     try {
         foreach ($ids as $pos => $id) {
             if ($id > 0) {
-                $db->execute("UPDATE wertsachen SET sort_order = ? WHERE id = ?" . $ownSql, array_merge([$pos + 1, $id], $ownParams));
+                $db->execute("UPDATE wertsachen SET sort_order = ? WHERE id = ?" . $ownSql, array_merge([$versatz + $pos + 1, $id], $ownParams));
             }
         }
     } catch (PDOException $e) {
@@ -61,7 +64,9 @@ $sort_order  = $_SESSION['sort_order']  ?? 'ASC';
 $is_manual_sort = ($sort_column === 'sort_order');
 
 // Validierung der Sortierung
-$allowed_columns = ['name', 'raum_name', 'kategorie_name', 'kaufdatum', 'preis', 'erstellt_von'];
+// sort_order (eigene Reihenfolge) fehlte bis 4.9.7: der Modus "Manuell" zeigte
+// die Ziehgriffe, sortiert wurde trotzdem nach Name - gespeichert, nie angezeigt.
+$allowed_columns = ['name', 'raum_name', 'kategorie_name', 'kaufdatum', 'preis', 'erstellt_von', 'sort_order'];
 if (!in_array($sort_column, $allowed_columns)) {
     $sort_column = 'name';
 }
@@ -119,7 +124,7 @@ $_abfragen = vsListeAbfragen($currentFilters, $showHidden, $onlyOwnItems, $_SESS
 
 // Sortierung hinzufügen
 if ($sort_column === 'sort_order') {
-    $sql .= " ORDER BY w.sort_order ASC";
+    $sql .= " ORDER BY w.sort_order ASC, w.name ASC";   // gleiche Position (neu, 0): nach Name
 } else {
     $sql .= " ORDER BY " . ($sort_column === 'name' ? 'w.name' : $sort_column) . " " . $sort_order;
 }
@@ -384,7 +389,13 @@ include 'header_next.php';
 .drag-handle { cursor: grab; color: #999; font-size: 18px; display: inline-block; padding: 0 4px; }
 .drag-row.dragging { opacity: 0.5; }
 .drag-row.drag-over { border-top: 3px solid var(--vs-accent, #185fa5); }
-.checkbox-cell { width: 40px; }
+.checkbox-cell { width: 40px; white-space: nowrap; }
+/* Nach oben / nach unten statt Ziehen (4.9.8), mind. 24 x 24 px */
+.vs-sort-pfeile { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 4px; }
+.vs-sort-pfeile button { min-width: 24px; min-height: 24px; padding: 0; border: 1px solid var(--vs-border-strong, #767676);
+    border-radius: 4px; background: var(--vs-surface, #fff); color: var(--vs-text, #222); font-size: 11px; line-height: 1; cursor: pointer; }
+.vs-sort-pfeile button:hover:not(:disabled) { border-color: var(--vs-accent); color: var(--vs-accent); }
+.vs-sort-pfeile button:disabled { opacity: .45; cursor: default; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 </style>
 
@@ -464,9 +475,12 @@ unset($chipBaseParams['kategorie'], $chipBaseParams['page']);
         // damit beide Wege exakt gleich filtern.
         ?>
         <?php if (!empty($kategorien)): ?>
-        <select class="vs-catselect" onchange="if(this.value)window.location.href=this.value;"
+        <?php // Kein Seitenwechsel schon beim Auswaehlen, sondern per Knopf
+              // (WCAG 3.2.2; 4.9.8) - unter Windows loeste jeder Pfeil den Wechsel aus ?>
+        <span class="vs-catselect vs-anwenden-gruppe">
+        <select id="vsCatSelect"
                 aria-label="<?php echo tn('index_filter_category', 'Kategorie filtern'); ?>"
-                style="padding:6px 10px; border-radius:6px; border:1px solid var(--vs-border,#e2e8f0); font-size:13px; background:white;">
+                style="padding:6px 10px; border-radius:6px; border:1px solid var(--vs-border-strong,#767676); font-size:13px; background:var(--vs-surface,#fff); color:var(--vs-text,#222);">
             <option value="index.php?<?php echo htmlspecialchars(http_build_query($chipBaseParams)); ?>"
                     <?php echo empty($activeKatIds) ? 'selected' : ''; ?>>
                 <?php echo tn('filter_all', 'Alle'); ?> (<?php echo $total_items; ?>)
@@ -482,6 +496,10 @@ unset($chipBaseParams['kategorie'], $chipBaseParams['page']);
             </option>
             <?php endforeach; ?>
         </select>
+        <button type="button" class="btn btn-secondary vs-anwenden-btn"
+                aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(tn('index_filter_category', 'Kategorie filtern'), ENT_QUOTES, 'UTF-8'); ?>"
+                onclick="var s=document.getElementById('vsCatSelect'); if (s && s.value) { window.location.href = s.value; }"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
+        </span>
         <?php endif; ?>
 
         <?php if (!empty($raeume_filter)): ?>
@@ -495,8 +513,8 @@ unset($chipBaseParams['kategorie'], $chipBaseParams['page']);
                 else: ?>
                     <input type="hidden" name="<?php echo htmlspecialchars($k); ?>" value="<?php echo htmlspecialchars($v); ?>">
             <?php endif; endforeach; ?>
-            <select name="filter_raum" onchange="this.form.submit()" aria-label="<?php echo htmlspecialchars(t('loc_all_rooms'), ENT_QUOTES, 'UTF-8'); ?>"
-                    style="padding:6px 10px; border-radius:6px; border:1px solid var(--vs-border,#e2e8f0); font-size:13px; background:white;">
+            <select name="filter_raum" aria-label="<?php echo htmlspecialchars(t('loc_all_rooms'), ENT_QUOTES, 'UTF-8'); ?>"
+                    style="padding:6px 10px; border-radius:6px; border:1px solid var(--vs-border-strong,#767676); font-size:13px; background:var(--vs-surface,#fff); color:var(--vs-text,#222);">
                 <option value=""><?php echo t('alle_raeume') ?: 'Alle Räume'; ?></option>
                 <?php foreach ($raeume_filter as $r): ?>
                 <option value="<?php echo $r['id']; ?>" <?php echo $filter_raum == $r['id'] ? 'selected' : ''; ?>>
@@ -504,14 +522,18 @@ unset($chipBaseParams['kategorie'], $chipBaseParams['page']);
                 </option>
                 <?php endforeach; ?>
             </select>
+            <button type="submit" class="btn btn-secondary vs-anwenden-btn"
+                    aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(t('loc_all_rooms'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
         </form>
         <?php endif; ?>
 
-        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
-            <input type="checkbox" id="showHiddenToggle" <?php echo $showHidden ? 'checked' : ''; ?>
-                   onchange="window.location.href = updateURLParameter(window.location.href, 'show_hidden', this.checked ? '1' : '0');">
+        <?php // Schalter-Knopf statt Kaestchen, das beim Ankreuzen die Seite wechselt (WCAG 3.2.2; 4.9.8) ?>
+        <button type="button" id="showHiddenToggle" class="btn btn-secondary vs-anwenden-btn"
+                aria-pressed="<?php echo $showHidden ? 'true' : 'false'; ?>"
+                onclick="window.location.href = updateURLParameter(window.location.href, 'show_hidden', this.getAttribute('aria-pressed') === 'true' ? '0' : '1');">
+            <span aria-hidden="true"><?php echo $showHidden ? '☑' : '☐'; ?></span>
             <?php echo tn('index_show_hidden', 'Versteckte anzeigen'); ?>
-        </label>
+        </button>
     </div>
 </div>
 
@@ -591,12 +613,11 @@ if ($view_mode === 'masonry' || ($view_mode !== 'table' && $view_mode !== 'room'
     $docCount = (int)($item['dokumente_anzahl'] ?? 0);
     $photoCount = (int)($item['bilder_anzahl'] ?? 0);
 ?>
-<div class="vs-mcard mobile-item-card <?php echo ($is_manual_sort && canEdit()) ? 'drag-card' : ''; ?>"
+<div class="vs-mcard mobile-item-card"
      data-id="<?php echo $item['id']; ?>"
      data-item-id="<?php echo $item['id']; ?>"
      data-item='<?php echo $itemJson; ?>'
-     onclick="vsOpenDetail(this, event)"
-     <?php echo $is_manual_sort && canEdit() ? 'draggable="true"' : ''; ?>>
+     onclick="vsOpenDetail(this, event)">
 
     <?php if (canEdit()): ?>
     <div style="position:absolute; top:8px; left:8px; z-index:10;" onclick="event.stopPropagation()">
@@ -731,12 +752,16 @@ if ($view_mode === 'table'):
     </div>
     <?php endif; ?>
     <table class="data-table">
+      <?php $vsAriaSort = function (string $spalte) use ($sort_column, $sort_order): string {
+          if ($sort_column !== $spalte) return '';
+          return strtoupper((string)$sort_order) === 'DESC' ? ' aria-sort="descending"' : ' aria-sort="ascending"';
+      }; ?>
       <thead><tr>
         <?php if (canEdit()): ?><th class="checkbox-cell" scope="col" aria-label="<?php echo htmlspecialchars(tn('index_select_all', 'Alle auswählen')); ?>">
           <input type="checkbox" id="selectAll" aria-label="<?php echo htmlspecialchars(tn('index_select_all', 'Alle auswählen')); ?>">
         </th><?php endif; ?>
-        <th scope="col" class="sortable <?php echo $sort_column === 'name' ? 'sorted-' . strtolower($sort_order) : ''; ?>"
-            onclick="sortTable('name')"><?php echo tn('tab_name', 'Name'); ?></th>
+        <?php // Sortieren per Knopf (Tastatur) und Zustand per aria-sort (WCAG 2.1.1, 4.1.2; 4.9.8) ?>
+        <th scope="col" class="sortable <?php echo $sort_column === 'name' ? 'sorted-' . strtolower($sort_order) : ''; ?>"<?php echo $vsAriaSort('name'); ?>><button type="button" class="vs-sort-btn" onclick="sortTable('name')"><?php echo tn('tab_name', 'Name'); ?></button></th>
         <?php
         $spaltenOrder = getSpaltenOrder();
         $sortableColumns = ['kategorie'=>'kategorie_name','ort'=>'raum_name','preis'=>'preis','kaufdatum'=>'kaufdatum','ersteller'=>'erstellt_von'];
@@ -750,8 +775,7 @@ if ($view_mode === 'table'):
             $label = getSpaltenLabel($spaltenId);
         ?>
         <?php if ($sortColumn): ?>
-        <th scope="col" class="sortable <?php echo $sort_column === $sortColumn ? 'sorted-' . strtolower($sort_order) : ''; ?>"
-            onclick="sortTable('<?php echo $sortColumn; ?>')"><?php echo htmlspecialchars($label); ?></th>
+        <th scope="col" class="sortable <?php echo $sort_column === $sortColumn ? 'sorted-' . strtolower($sort_order) : ''; ?>"<?php echo $vsAriaSort($sortColumn); ?>><button type="button" class="vs-sort-btn" onclick="sortTable('<?php echo $sortColumn; ?>')"><?php echo htmlspecialchars($label); ?></button></th>
         <?php else: ?>
         <th scope="col"><?php echo htmlspecialchars($label); ?></th>
         <?php endif; ?>
@@ -766,12 +790,17 @@ if ($view_mode === 'table'):
         <?php // Klick auf Zeile oder Name oeffnet rechts den Detailbereich (4.5, wie die
               // Karten); Checkbox, Ziehgriff und Aktionen behalten ihre eigene Wirkung. ?>
         <tr class="vs-trow<?php echo $is_manual_sort && canEdit() ? ' drag-row' : ''; ?>"
-            <?php echo $is_manual_sort && canEdit() ? 'draggable="true" data-id="' . $item['id'] . '"' : ''; ?>
+            <?php echo $is_manual_sort && canEdit() ? 'draggable="true" data-id="' . $item['id'] . '" data-name="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>
             data-item='<?php echo vsDetailJson($item); ?>'
-            onclick="if (!event.target.closest('a, input, label, select, .drag-handle, .lightbox-trigger')) vsOpenDetail(this, event)">
+            onclick="if (!event.target.closest('a, input, label, select, .drag-handle, .vs-sort-pfeile, .lightbox-trigger')) vsOpenDetail(this, event)">
           <?php if (canEdit()): ?>
           <td class="checkbox-cell">
-            <?php if ($is_manual_sort): ?><span class="drag-handle" title="<?php echo htmlspecialchars(tn('idx_drag_sort', 'Ziehen zum Sortieren')); ?>">⠿</span><?php endif; ?>
+            <?php if ($is_manual_sort): ?><span class="drag-handle" aria-hidden="true" title="<?php echo htmlspecialchars(tn('idx_drag_sort', 'Ziehen zum Sortieren')); ?>">⠿</span>
+            <?php // Ohne Ziehen: nach oben / nach unten (WCAG 2.5.7, 2.1.1; 4.9.8) ?>
+            <span class="vs-sort-pfeile">
+              <button type="button" class="vs-sort-hoch" aria-label="<?php echo htmlspecialchars(sprintf(t('idx_move_up'), $item['name']), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(sprintf(t('idx_move_up'), $item['name']), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">▲</span></button>
+              <button type="button" class="vs-sort-runter" aria-label="<?php echo htmlspecialchars(sprintf(t('idx_move_down'), $item['name']), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(sprintf(t('idx_move_down'), $item['name']), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">▼</span></button>
+            </span><?php endif; ?>
             <label for="item-cb-<?php echo $item['id']; ?>" class="sr-only"><?php echo htmlspecialchars(sprintf(tn('idx_select_item', '%s auswählen'), $item['name'])); ?></label>
             <input type="checkbox" class="item-checkbox" id="item-cb-<?php echo $item['id']; ?>"
                    value="<?php echo $item['id']; ?>" data-name="<?php echo htmlspecialchars($item['name']); ?>">
@@ -1010,19 +1039,85 @@ function sortTable(col) {
         dragSrc = null;
     }
 
-    function saveOrder() {
+    // Erste Position dieser Seite (4.9.8) - sonst beginnt jede Seite bei 1
+    var sortVersatz = <?php echo (int)max(0, ($current_page - 1) * $items_per_page); ?>;
+    var sortGesamt  = <?php echo (int)$total_items; ?>;
+    var T = {
+        moved: <?php echo json_encode(t('idx_moved'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        fehler: <?php echo json_encode(t('idx_order_error'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
+    };
+
+    function ansagen(text) {
+        var s = document.getElementById('vsSortStatus');
+        if (!s) {
+            s = document.createElement('div');
+            s.id = 'vsSortStatus'; s.className = 'sr-only';
+            s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite');
+            document.body.appendChild(s);
+        }
+        s.textContent = '';
+        setTimeout(function () { s.textContent = text; }, 50);
+    }
+
+    function saveOrder(danach) {
         var ids = Array.from(document.querySelectorAll('.drag-row'))
                        .map(function(r) { return r.getAttribute('data-id'); });
         var formData = new FormData();
         formData.append('action', 'save_order');
         formData.append('csrf_token', csrf);
+        formData.append('offset', String(sortVersatz));
         ids.forEach(function(id) { formData.append('ids[]', id); });
         fetch('index.php', { method: 'POST', body: formData })
             .then(function(r) { return r.json(); })
-            .catch(function(err) { console.error('Drag & Drop: Fehler beim Speichern:', err); });
+            .then(function(d) {
+                if (d && d.success) { if (danach) danach(); }
+                else { ansagen(T.fehler); }
+            })
+            .catch(function(err) { console.error('Drag & Drop: Fehler beim Speichern:', err); ansagen(T.fehler); });
+        knoepfeAktualisieren();
     }
 
-    document.addEventListener('DOMContentLoaded', initDragDrop);
+    // ── Nach oben / nach unten (WCAG 2.5.7, 2.1.1; 4.9.8) ────────────────
+    function knoepfeAktualisieren() {
+        var rows = Array.from(document.querySelectorAll('.drag-row'));
+        rows.forEach(function (r, i) {
+            var hoch = r.querySelector('.vs-sort-hoch'), runter = r.querySelector('.vs-sort-runter');
+            if (hoch)   hoch.disabled   = (i === 0);
+            if (runter) runter.disabled = (i === rows.length - 1);
+        });
+    }
+
+    function verschieben(knopf, richtung) {
+        var row = knopf.closest('.drag-row');
+        if (!row) return;
+        var ziel = richtung < 0 ? row.previousElementSibling : row.nextElementSibling;
+        while (ziel && !ziel.classList.contains('drag-row')) {
+            ziel = richtung < 0 ? ziel.previousElementSibling : ziel.nextElementSibling;
+        }
+        if (!ziel) return;
+        if (richtung < 0) { row.parentNode.insertBefore(row, ziel); }
+        else { row.parentNode.insertBefore(row, ziel.nextSibling); }
+        var rows = Array.from(document.querySelectorAll('.drag-row'));
+        var pos = rows.indexOf(row);
+        saveOrder(function () {
+            ansagen(T.moved.replace('%1$s', row.getAttribute('data-name') || '')
+                           .replace('%2$d', String(sortVersatz + pos + 1))
+                           .replace('%3$d', String(sortGesamt)));
+        });
+        // Fokus bleibt beim Gegenstand; ist der Knopf jetzt gesperrt, der andere
+        var gleich = row.querySelector(richtung < 0 ? '.vs-sort-hoch' : '.vs-sort-runter');
+        var anders = row.querySelector(richtung < 0 ? '.vs-sort-runter' : '.vs-sort-hoch');
+        (gleich && !gleich.disabled ? gleich : anders).focus();
+    }
+
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('.vs-sort-hoch, .vs-sort-runter');
+        if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        verschieben(b, b.classList.contains('vs-sort-hoch') ? -1 : 1);
+    });
+
+    document.addEventListener('DOMContentLoaded', function () { initDragDrop(); knoepfeAktualisieren(); });
 })();
 
 </script>

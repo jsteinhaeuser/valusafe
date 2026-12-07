@@ -47,6 +47,9 @@ wert/logs/*
 *.log
 *.sql
 !install/schema.sql
+# Testdaten fuer die axe-Pruefung im Docker-Workflow (4.9.9) - kein Abzug,
+# drei Gegenstaende von Hand; ohne sie bricht der Schritt ab.
+!.github/a11y/testdaten.sql
 *.bak
 *.backup
 

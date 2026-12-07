@@ -273,10 +273,10 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
 
 <?php if ($message): ?>
-    <div class="alert alert-success"><strong><i class="ti ti-circle-check"></i> <?php echo t('be_success_title'); ?></strong> <?php echo htmlspecialchars($message); ?></div>
+    <div class="alert alert-success" role="status"><strong><i class="ti ti-circle-check"></i> <?php echo t('be_success_title'); ?></strong> <?php echo htmlspecialchars($message); ?></div>
 <?php endif; ?>
 <?php if ($error): ?>
-    <div class="alert alert-danger"><strong><i class="ti ti-circle-x"></i> <?php echo t('usr_error_title'); ?></strong> <?php echo htmlspecialchars($error); ?></div>
+    <div class="alert alert-danger" role="alert"><strong><i class="ti ti-circle-x"></i> <?php echo t('usr_error_title'); ?></strong> <?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <!-- Statistik -->
@@ -574,7 +574,7 @@ include 'layout/header_next_page.php';
 .backend-table tbody tr:hover { background:var(--bg-color); }
 .badge { padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; display:inline-block; }
 .badge-success   { background:var(--vs-success-light); color:var(--vs-success-text); }
-.badge-secondary { background:var(--vs-border); color:#666; }
+.badge-secondary { background:var(--vs-surface-2); color:var(--vs-text-muted); } /* #666 auf --vs-border: Navy 3,74:1 */
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center; }
 .modal.active { display:flex; }
 .modal-content { background:var(--vs-surface); border-radius:12px; width:90%; max-width:500px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.3); }

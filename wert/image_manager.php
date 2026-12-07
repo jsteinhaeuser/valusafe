@@ -49,7 +49,7 @@ if (!$itemId) {
 $item = $db->selectOne("SELECT id, name, erstellt_von FROM wertsachen WHERE id = ?", [$itemId]);
 // Fremder Gegenstand bei "nur eigene": wie nicht vorhanden.
 if (!$item || !darfGegenstand($item)) {
-    echo json_encode(['success' => false, 'error' => 'Item nicht gefunden']);
+    echo json_encode(['success' => false, 'error' => vsUebersetzt('error_item_not_found', 'Eintrag nicht gefunden')]);
     exit;
 }
 
@@ -107,7 +107,7 @@ switch ($action) {
     // =============================================
     case 'upload':
         if (empty($_FILES['images'])) {
-            echo json_encode(['success' => false, 'error' => 'Keine Dateien']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_no_file', 'Keine Datei ausgewählt')]);
             exit;
         }
         
@@ -117,7 +117,7 @@ switch ($action) {
         if ($currentCount >= $maxImages) {
             echo json_encode([
                 'success' => false,
-                'error' => "Maximum von $maxImages Bildern erreicht"
+                'error' => vsUebersetzt('img_err_max', 'Maximum von %d Bildern erreicht', (int)$maxImages)
             ]);
             exit;
         }
@@ -181,7 +181,7 @@ switch ($action) {
                         );
                     }
                 } else {
-                    $errors[] = "DB-Fehler bei " . $file['name'];
+                    $errors[] = vsUebersetzt('img_err_save', 'Fehler beim Speichern: %s', basename((string)$file['name']));
                     unlink(UPLOAD_DIR . $result['filename']);
                 }
             } else {
@@ -219,7 +219,7 @@ switch ($action) {
             [$imageId, $itemId]
         );
         if (!$image) {
-            echo json_encode(['success' => false, 'error' => 'Bild nicht gefunden']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_not_found', 'Bild nicht gefunden')]);
             exit;
         }
         $file = $_FILES['image'] ?? null;
@@ -230,7 +230,7 @@ switch ($action) {
             exit;
         }
         if (!$file || is_array($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK) {
-            echo json_encode(['success' => false, 'error' => 'Keine Datei']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_no_file', 'Keine Datei ausgewählt')]);
             exit;
         }
 
@@ -294,7 +294,7 @@ switch ($action) {
         );
         
         if (!$image) {
-            echo json_encode(['success' => false, 'error' => 'Bild nicht gefunden']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_not_found', 'Bild nicht gefunden')]);
             exit;
         }
         
@@ -353,7 +353,7 @@ switch ($action) {
         );
         
         if (!$image) {
-            echo json_encode(['success' => false, 'error' => 'Bild nicht gefunden']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_not_found', 'Bild nicht gefunden')]);
             exit;
         }
         
@@ -368,7 +368,7 @@ switch ($action) {
             
             echo json_encode(['success' => true]);
         } else {
-            echo json_encode(['success' => false, 'error' => 'Fehler beim Setzen']);
+            echo json_encode(['success' => false, 'error' => vsUebersetzt('img_err_set_primary', 'Hauptbild konnte nicht gesetzt werden')]);
         }
         break;
     

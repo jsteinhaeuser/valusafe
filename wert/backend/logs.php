@@ -69,7 +69,7 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
     
     <?php if (isset($error)): ?>
-        <div class="alert alert-danger">
+        <div class="alert alert-danger" role="alert">
             <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo t('syslog_error'); ?></strong> <?php echo htmlspecialchars($error); ?>
         </div>
     <?php endif; ?>
@@ -183,11 +183,14 @@ include 'layout/header_next_page.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2><?php echo $activeTab === 'security' ? '<i class="ti ti-lock"></i> ' . t('syslog_tab_security') : '<i class="ti ti-chart-bar"></i> ' . t('syslog_tab_activity'); ?></h2>
             <div>
-                <select id="limitSelect" onchange="changeLimit()" aria-label="<?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>" class="form-control" style="width: auto; display: inline-block;">
+                <select id="limitSelect" aria-label="<?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>" class="form-control" style="width: auto; display: inline-block;">
                     <?php foreach ([25, 50, 100, 250] as $_n): ?>
                         <option value="<?php echo $_n; ?>" <?php echo $limit == $_n ? 'selected' : ''; ?>><?php echo sprintf(t('syslog_entries_n'), $_n); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php // Wechsel erst per Knopf (WCAG 3.2.2; 4.9.8) ?>
+                <button type="button" class="btn btn-secondary" onclick="changeLimit()"
+                        aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
             </div>
         </div>
         

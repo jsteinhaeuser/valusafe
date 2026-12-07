@@ -101,7 +101,11 @@ class Security {
                 return false;
             }
         }
-        $_SESSION['last_activity'] = time();
+        // sitzung_ping.php fragt nur ab (GET): dabei die Sitzung nicht
+        // verlaengern, sonst haelt schon die Warnung sie am Leben (4.9.9)
+        if (!defined('VS_SITZUNG_NUR_PRUEFEN')) {
+            $_SESSION['last_activity'] = time();
+        }
         return true;
     }
 

@@ -25,6 +25,9 @@
     padding-bottom: var(--vs-sp-3);
     border-bottom: 2px solid var(--vs-border);
 }
+/* Zwischenueberschriften, die frueher h3 waren (WCAG Schritt 3: keine
+   Spruenge h1 -> h3) - ohne die Linie der Abschnitts-h2 */
+.vs-page-content h2.vs-ohne-linie { padding-bottom: 0; border-bottom: 0; line-height: 1.5; }
 
 /* ── Backend main wrapper ─────────────────────────────────────── */
 .backend-main {
@@ -162,3 +165,8 @@
 }
 .btn-small:hover  { opacity: 0.82; }
 .btn-delete       { background: var(--vs-danger); color: #ffffff; }
+
+/* Statistik: Diagramm als Tabelle zum Aufklappen (WCAG 1.1.1, 4.9.8) */
+.vs-chart-tabelle { margin-top: 12px; }
+.vs-chart-tabelle summary { cursor: pointer; color: var(--vs-accent); font-weight: 600; min-height: 24px; }
+.vs-chart-tabelle table { margin-top: 8px; }

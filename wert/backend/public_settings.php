@@ -42,13 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $token = bin2hex(random_bytes(24)); // 48 Zeichen, kryptografisch sicher
             savePublicSetting($db, 'public_token', $token);
             $messageIcon = 'ti-circle-check';
-            $message     = 'Neuer Link generiert.';
+            $message     = t('pub_msg_new_link');
             break;
 
         case 'revoke_token':
             savePublicSetting($db, 'public_token', null);
             $messageIcon = 'ti-lock';
-            $message     = 'Öffentlicher Link deaktiviert.';
+            $message     = t('pub_msg_disabled');
             break;
 
         case 'save_settings':
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             savePublicSetting($db, 'public_description',   trim($_POST['page_description'] ?? '') ?: null);
             savePublicSetting($db, 'only_own_items',       isset($_POST['only_own_items']) ? '1' : '0');
             $messageIcon = 'ti-circle-check';
-            $message     = 'Einstellungen gespeichert.';
+            $message     = t('pub_msg_saved');
             break;
     }
     } catch (PDOException $e) {
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('public_settings: ' . $e->getMessage());
         $messageIcon = '';
         $message     = '';
-        $error       = 'Speichern fehlgeschlagen - Einzelheiten stehen im PHP-Fehlerlog.';
+        $error       = t('be_save_failed');
     }
 }
 
@@ -93,6 +93,7 @@ $base_path = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
 $public_url = $token ? "{$protocol}://{$host}{$base_path}/public.php?token={$token}" : null;
 
 $vsEigenesMain = false; // kein eigenes <main> - Inhaltsbereich bekommt die main-Rolle (4.4)
+$vsSeiteHatH1 = true;   // eigene h1 unten, Kopf zeigt den Titel als span (WCAG Schritt 3)
 include 'layout/header_next_page.php';
 ?>
 
@@ -114,13 +115,13 @@ include 'layout/header_next_page.php';
 </div>
 
 <?php if ($message): ?>
-    <div class="alert alert-success" style="margin-bottom:20px;">
-        <?php if ($messageIcon): ?><i class="ti <?php echo $messageIcon; ?>" style="color:var(--vs-success);"></i> <?php endif; ?>
+    <div class="alert alert-success" role="status" style="margin-bottom:20px;">
+        <?php if ($messageIcon): ?><i class="ti <?php echo $messageIcon; ?>" style="color:var(--vs-success);" aria-hidden="true"></i> <?php endif; ?>
         <?php echo htmlspecialchars($message); ?>
     </div>
 <?php endif; ?>
 <?php if ($error): ?>
-    <div class="alert alert-danger" style="margin-bottom:20px;"><?php echo htmlspecialchars($error); ?></div>
+    <div class="alert alert-danger" role="alert" style="margin-bottom:20px;"><?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <div class="ps-main-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; max-width:1000px;">
@@ -186,7 +187,7 @@ include 'layout/header_next_page.php';
 
         <?php else: ?>
             <!-- INAKTIV -->
-            <div style="background:var(--vs-surface)7ed; border:1px solid #fed7aa; border-radius:8px; padding:16px; margin-bottom:16px;">
+            <div style="background:var(--vs-warning-light, #fff7ed); border:1px solid #fed7aa; border-radius:8px; padding:16px; margin-bottom:16px;">
                 <div style="display:flex; align-items:center; gap:8px; color:var(--vs-warning-text); font-weight:600;">
                     <span style="font-size:1.1rem;"><i class="ti ti-lock"></i></span> <?php echo t('pub_no_link_active'); ?>
                 </div>

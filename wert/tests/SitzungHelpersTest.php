@@ -148,4 +148,28 @@ class SitzungHelpersTest extends TestCase
         $this->assertTrue($m['secure']);
         $this->assertSame('Strict', $m['samesite']);
     }
+
+    // ── Restzeit fuer die Warnung vor dem Ablauf (WCAG 2.2.1, 4.9.9) ──────────
+
+    public function testRestzeitNachUntaetigkeit(): void
+    {
+        $r = vsSitzungRestzeit(['last_activity' => 1000, 'login_time' => 900], 1600, 3600, 12 * 3600);
+        $this->assertSame(3000, $r['rest']);
+        $this->assertTrue($r['verlaengerbar']);
+    }
+
+    public function testRestzeitHoechstdauerGehtVor(): void
+    {
+        // 11:50 angemeldet, eben noch aktiv: nur noch 10 Minuten bis 12 Stunden
+        $jetzt = 100000;
+        $r = vsSitzungRestzeit(['last_activity' => $jetzt, 'login_time' => $jetzt - (12 * 3600 - 600)], $jetzt, 3600, 12 * 3600);
+        $this->assertSame(600, $r['rest']);
+        $this->assertFalse($r['verlaengerbar']);
+    }
+
+    public function testRestzeitNieNegativ(): void
+    {
+        $r = vsSitzungRestzeit(['last_activity' => 0, 'login_time' => 0], 99999, 3600, 12 * 3600);
+        $this->assertSame(0, $r['rest']);
+    }
 }

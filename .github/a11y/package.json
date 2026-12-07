@@ -1,0 +1,10 @@
+{
+  "name": "valusafe-a11y-pruefung",
+  "private": true,
+  "description": "axe-core-Pruefung im Docker-Workflow (WCAG 2.2 AA), siehe axe_pruefen.mjs",
+  "type": "module",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.49.1"
+  }
+}

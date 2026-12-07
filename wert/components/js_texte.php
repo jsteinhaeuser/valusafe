@@ -30,6 +30,9 @@ $_vsJsSchluessel = [
     'js_img_compressing', 'js_error_prefix', 'js_close', 'js_prev', 'js_next',
     'js_pdf_open', 'js_opens_new_tab', 'js_doc_open', 'js_pdf_document',
     'js_img_too_large', 'js_img_uploading_i', 'js_img_result', 'js_img_bad_answer',   // Einzel-Upload (4.9.3)
+    'js_img_move_left', 'js_img_move_right', 'js_img_moved',                          // Reihenfolge ohne Ziehen (4.9.8)
+    'js_crop_move_left', 'js_crop_move_right', 'js_crop_move_up', 'js_crop_move_down',
+    'js_crop_zoom_in', 'js_crop_zoom_out', 'js_crop_move_group',                      // Zuschnitt ohne Ziehen (4.9.8)
     // Zuschnitt (js/bild_zuschnitt.js, 4.4.1)
     'js_crop_button', 'js_crop_title', 'js_crop_help', 'js_crop_image', 'js_crop_rotate_left', 'js_crop_rotate_right', 'js_crop_ratio',
     'js_crop_ratio_free', 'js_crop_reset', 'js_crop_cancel', 'js_crop_apply', 'js_crop_rotated', 'js_crop_saving', 'js_crop_failed',

@@ -19,6 +19,7 @@
   --vs-wcag-info:       #93c5fd;   /* (7.91:1) */
   --vs-wcag-success:    #4ade80;   /* (8.19:1) */
   --vs-wcag-danger:     #f87171;   /* (5.16:1) - --vs-danger bleibt fuer Knopfflaechen */
+  --vs-wcag-warning:    #fbbf24;   /* (10.6:1) Warntext, 4.9.9 - --vs-warning bleibt fuer Flaechen */
 
   --vs-bg:              #0f0f1a;
   --vs-surface:         #1a1a2e;

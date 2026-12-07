@@ -329,7 +329,7 @@ include 'layout/header_next_page.php';
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
-    background: rgba(255,255,255,0.55);
+    background: var(--vs-surface);
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     position: relative;
 }
@@ -340,11 +340,11 @@ include 'layout/header_next_page.php';
 .backup-config-tile.tile-active { border-color: var(--tile-color); background: var(--tile-bg); }
 .backup-config-tile .tile-icon { font-size: 32px; margin-bottom: 8px; }
 .backup-config-tile .tile-label { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-.backup-config-tile .tile-desc { font-size: 11px; color: #888; }
+.backup-config-tile .tile-desc { font-size: 11px; color: var(--vs-text-muted); }
 .backup-config-tile .tile-check {
     position: absolute; top: 8px; right: 8px;
     width: 20px; height: 20px; border-radius: 50%;
-    background: var(--tile-color); color: var(--vs-surface);
+    background: var(--tile-color); color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 11px; font-weight: 700;
     opacity: 0; transition: opacity 0.2s;
@@ -352,17 +352,17 @@ include 'layout/header_next_page.php';
 .backup-config-tile.tile-active .tile-check { opacity: 1; }
 
 .stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
-.stat-box { background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 16px; text-align: center; }
+.stat-box { background: var(--vs-surface); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 16px; text-align: center; }
 .stat-box-value { font-size: 24px; font-weight: 700; }
-.stat-box-label { font-size: 12px; color: #888; margin-top: 3px; }
+.stat-box-label { font-size: 12px; color: var(--vs-text-muted); margin-top: 3px; }
 
 .backup-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-.backup-table th { padding: 10px 12px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; border-bottom: 2px solid rgba(0,0,0,0.08); color: #666; }
+.backup-table th { padding: 10px 12px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; border-bottom: 2px solid rgba(0,0,0,0.08); color: var(--vs-text-muted); }
 .backup-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 14px; vertical-align: middle; }
 .backup-table tr:last-child td { border-bottom: none; }
 .backup-table tr:hover td { background: rgba(0,0,0,0.02); }
 
-.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.10); background: rgba(255,255,255,0.7); cursor: pointer; font-size: 16px; text-decoration: none; transition: all 0.18s; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.10); background: var(--vs-surface); cursor: pointer; font-size: 16px; text-decoration: none; transition: all 0.18s; }
 .icon-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
 .icon-btn-danger { border-color: rgba(220,38,38,0.25); color: var(--vs-danger); }
 .icon-btn-danger:hover { background: var(--vs-danger-light); border-color: var(--vs-danger); }
@@ -398,7 +398,7 @@ include 'layout/header_next_page.php';
 .bulk-bar { display: none; align-items: center; gap: 12px; background: var(--vs-danger-light); border: 1px solid rgba(220,38,38,0.2); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; }
 .bulk-bar.visible { display: flex; }
 .bulk-bar-count { font-size: 14px; font-weight: 600; color: var(--vs-danger); }
-.bulk-bar-info { font-size: 13px; color: #666; }
+.bulk-bar-info { font-size: 13px; color: var(--vs-text-muted); }
 </style>
 
         <!-- Main Content -->
@@ -409,26 +409,26 @@ include 'layout/header_next_page.php';
 </div>
 
 <?php if ($message): ?>
-<div id="toast-success" style="
+<div id="toast-success" role="status" style="
     position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--vs-success); color: var(--vs-surface); padding: 16px 32px;
+    background: var(--vs-success); color: #fff; padding: 16px 32px;
     border-radius: 12px; font-size: 16px; font-weight: 600;
     box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 99999;
     display: flex; align-items: center; gap: 10px; min-width: 320px;
     animation: slideDown 0.3s ease;">
-    <i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo $message; ?>
+    <i class="ti ti-circle-check" aria-hidden="true"></i> <?php echo $message; ?>
 </div>
 <script>
 setTimeout(() => {
     const t = document.getElementById('toast-success');
     if (t) { t.style.transition = 'opacity 0.5s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }
-}, 5000);
+}, 20000);   // 20 s statt 5 s: genug Zeit zum Lesen (4.9.9)
 </script>
 <?php endif; ?>
 <?php if ($error): ?>
-<div id="toast-error" style="
+<div id="toast-error" role="alert" style="
     position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--vs-danger); color: var(--vs-surface); padding: 16px 32px;
+    background: var(--vs-danger); color: #fff; padding: 16px 32px;
     border-radius: 12px; font-size: 16px; font-weight: 600;
     box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 99999;
     display: flex; align-items: center; gap: 10px; min-width: 320px;
@@ -468,7 +468,7 @@ setTimeout(() => {
 </div>
 
 <!-- Backup Inhalt konfigurieren -->
-<div style="background:rgba(255,255,255,0.6); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; margin-bottom:20px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+<div style="background: var(--vs-surface); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; margin-bottom:20px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
     <h3 style="margin:0 0 16px;"><i class="ti ti-package"></i> <?php echo t('backup_content') ?: 'Backup-Inhalt'; ?></h3>
     <form method="POST" id="configForm">
         <?php echo Security::getCSRFInput(); ?>
@@ -511,7 +511,7 @@ setTimeout(() => {
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
             <button type="submit" name="save_config" class="vs-btn vs-btn-primary"><?php echo t('backup_save_config') ?: '<i class="ti ti-device-floppy"></i> Konfiguration speichern'; ?></button>
-            <a href="restore.php" class="vs-btn vs-btn-secondary" style="background:var(--vs-danger); color:var(--vs-surface); border-color:var(--vs-danger);">♻️ <?php echo t('backup_restore') ?: 'Backup wiederherstellen'; ?></a>
+            <a href="restore.php" class="vs-btn vs-btn-secondary" style="background:var(--vs-danger); color: #fff; border-color:var(--vs-danger);">♻️ <?php echo t('backup_restore') ?: 'Backup wiederherstellen'; ?></a>
         </div>
     </form>
 </div>
@@ -534,7 +534,7 @@ setTimeout(() => {
 </div>
 
 <!-- Backup-Tabelle -->
-<div style="background:rgba(255,255,255,0.6); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+<div style="background: var(--vs-surface); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
     <h3 style="margin:0 0 16px;"><i class="ti ti-package"></i> <?php echo t('backup_files') ?: 'Backup-Dateien'; ?></h3>
 
     <?php if (empty($backups)): ?>
@@ -553,7 +553,7 @@ setTimeout(() => {
             <button type="button" class="vs-btn vs-btn-secondary" style="padding:5px 12px; font-size:13px;"
                     onclick="selectAll(false)"><?php echo t('bk_select_none'); ?></button>
             <button type="submit" name="bulk_delete_backups" value="1"
-                    class="vs-btn vs-btn-secondary" style="padding:5px 14px; font-size:13px; background:var(--vs-danger); color:var(--vs-surface); border-color:var(--vs-danger); margin-left:auto;"
+                    class="vs-btn vs-btn-secondary" style="padding:5px 14px; font-size:13px; background:var(--vs-danger); color: #fff; border-color:var(--vs-danger); margin-left:auto;"
                     onclick="return confirmBulkDelete(event)">
                 🗑 <?php echo t('bk_delete_selected'); ?>
             </button>
@@ -585,10 +585,10 @@ setTimeout(() => {
                                aria-label="<?php echo esc(sprintf(t('bk_select_one_aria'), $b['filename'])); ?>"
                                onchange="updateBulkBar()">
                     </td>
-                    <td style="font-size:12px; font-family:monospace; color:#555;"><?php echo esc($b['filename']); ?></td>
+                    <td style="font-size:12px; font-family:monospace; color: var(--vs-text-muted);"><?php echo esc($b['filename']); ?></td>
                     <td>
                         <?php if (str_starts_with($b['filename'], 'database_')): ?>
-                            <span style="background:#dbeafe; color:var(--vs-accent); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;"><?php echo t('backup_type_db') ?: '🗄️ DB'; ?></span>
+                            <span style="background:var(--vs-accent-light); color:var(--vs-accent-on-light); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;"><?php echo t('backup_type_db') ?: '🗄️ DB'; ?></span>
                         <?php elseif (str_starts_with($b['filename'], 'files_')): ?>
                             <span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;"><?php echo t('backup_type_files') ?: '<i class="ti ti-photo"></i> Dateien'; ?></span>
                         <?php elseif (str_starts_with($b['filename'], 'php_')): ?>

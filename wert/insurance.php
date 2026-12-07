@@ -146,6 +146,7 @@ $exportDatum = date('d.m.Y');
 
 if (!$printMode) {
     $vsEigenesMain = true; // eigenes <main> weiter unten (Sprunglink, 4.4)
+    $vsSeiteHatH1 = true;   // eigene h1 (Seitentitel), Kopf zeigt den Titel als span (WCAG Schritt 3)
     include 'header_next_page.php';
 }
 ?>
@@ -327,7 +328,7 @@ foreach ($versicherungen as $v):
     <div class="activity-timeline" style="margin-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
             <div>
-                <h3 style="margin:0;"><?php echo htmlspecialchars($v['name']); ?></h3>
+                <h2 class="vs-wie-h3" style="margin:0;"><?php echo htmlspecialchars($v['name']); ?></h2>
                 <p style="margin:4px 0 0; color:#666; font-size:13px;">
                     <?php if ($v['anbieter']): ?><?php echo htmlspecialchars($v['anbieter']); ?> · <?php endif; ?>
                     <?php if ($v['vertragsnummer']): ?><?php echo t('ins_contract_no'); ?> <?php echo htmlspecialchars($v['vertragsnummer']); ?> · <?php endif; ?>

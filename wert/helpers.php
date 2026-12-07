@@ -91,7 +91,7 @@ if (!function_exists('sanitizeTheme')) {
  */
 if (!function_exists('showSuccessMessage')) {
     function showSuccessMessage($message) {
-        return '<div class="success-message">' . htmlspecialchars($message) . '</div>';
+        return '<div class="success-message" role="status">' . htmlspecialchars($message) . '</div>';
     }
 }
 
@@ -100,7 +100,7 @@ if (!function_exists('showSuccessMessage')) {
  */
 if (!function_exists('showErrorMessage')) {
     function showErrorMessage($message) {
-        return '<div class="error-message">' . htmlspecialchars($message) . '</div>';
+        return '<div class="error-message" role="alert">' . htmlspecialchars($message) . '</div>';
     }
 }
 
@@ -111,11 +111,24 @@ if (!function_exists('showErrorMessages')) {
     function showErrorMessages($errors) {
         if (empty($errors)) return '';
     
-        $html = '<div class="error-message"><ul>';
-        foreach ($errors as $error) {
-            $html .= '<li>' . htmlspecialchars($error) . '</li>';
+        // Angesagt (role="alert") und mit Fokus, damit Tastatur- und
+        // Screenreader-Nutzer die Meldung nicht ueberspringen; das Namensfeld
+        // verweist per aria-describedby auf id="vsFormFehler" (WCAG 3.3.1, 4.9.8).
+        $titel = function_exists('t') ? t('form_errors_title') : 'Bitte prüfen:';
+        if ($titel === 'form_errors_title') { $titel = 'Bitte prüfen:'; }
+        $html = '<div class="error-message" id="vsFormFehler" role="alert" tabindex="-1">'
+              . '<p class="error-message-titel"><strong>' . htmlspecialchars($titel, ENT_QUOTES, 'UTF-8') . '</strong></p><ul>';
+        foreach ($errors as $feld => $error) {
+            // Fehler zu einem Feld: Link dorthin (4.9.9)
+            if (is_string($feld) && preg_match('/^[a-z_]+$/', $feld)) {
+                $html .= '<li><a href="#' . $feld . '">' . htmlspecialchars((string)$error, ENT_QUOTES, 'UTF-8') . '</a></li>';
+            } else {
+                $html .= '<li>' . htmlspecialchars((string)$error, ENT_QUOTES, 'UTF-8') . '</li>';
+            }
         }
-        $html .= '</ul></div>';
+        $html .= '</ul></div>'
+              . '<script>document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){'
+              . 'var f=document.getElementById("vsFormFehler");if(f){f.focus();}},0);});</script>';
         return $html;
     }
 }
@@ -213,29 +226,56 @@ if (!function_exists('generateSelectOptions')) {
  * Validiert Wertsachen-Daten
  */
 if (!function_exists('validateWertsachenData')) {
+    // Schluessel = Feld-ID im Formular, damit die Meldung am Feld steht
+    // (WCAG 3.3.1, 3.3.3; 4.9.9). Bis 4.9.8 eine Liste fester deutscher Texte.
+    // Weitere Fehler (Upload, Datenbank) kommen mit Zahlen-Schluessel dazu.
     function validateWertsachenData($data) {
         $errors = [];
+        $tx = function (string $k, string $rueck): string {
+            $v = function_exists('t') ? t($k) : $k;
+            return ($v === $k || $v === '' || $v === null) ? $rueck : $v;
+        };
     
         if (empty($data['name'])) {
-            $errors[] = 'Name ist erforderlich';
-        }
-    
-        if (strlen($data['name']) > 255) {
-            $errors[] = 'Name ist zu lang (max. 255 Zeichen)';
+            $errors['name'] = $tx('val_name_required', 'Bitte einen Namen eingeben.');
+        } elseif (mb_strlen((string)$data['name']) > 255) {
+            $errors['name'] = $tx('val_name_too_long', 'Der Name darf höchstens 255 Zeichen lang sein.');
         }
     
         if ($data['preis'] < 0) {
-            $errors[] = 'Preis darf nicht negativ sein';
+            $errors['preis'] = $tx('val_price_negative', 'Der Preis darf nicht negativ sein.');
         }
     
         if (!empty($data['kaufdatum'])) {
             $date = DateTime::createFromFormat('Y-m-d', $data['kaufdatum']);
-            if (!$date) {
-                $errors[] = 'Ungültiges Kaufdatum';
+            if (!$date || $date->format('Y-m-d') !== $data['kaufdatum']) {
+                $errors['kaufdatum'] = $tx('val_date_invalid', 'Bitte ein gültiges Kaufdatum eingeben, z. B. 15.03.2024.');
             }
         }
     
         return $errors;
+    }
+}
+
+/**
+ * Attribute fuer ein Formularfeld mit Fehler (4.9.9): aria-invalid und
+ * Verweis auf die Meldung direkt unter dem Feld (vsFeldFehlerText).
+ */
+if (!function_exists('vsFeldFehlerAttr')) {
+    function vsFeldFehlerAttr(array $errors, string $feld, string $weitere = ''): string {
+        if (!isset($errors[$feld])) {
+            return $weitere !== '' ? ' aria-describedby="' . htmlspecialchars($weitere, ENT_QUOTES, 'UTF-8') . '"' : '';
+        }
+        $ids = trim('fehler-' . $feld . ' ' . $weitere);
+        return ' aria-invalid="true" aria-describedby="' . htmlspecialchars($ids, ENT_QUOTES, 'UTF-8') . '"';
+    }
+}
+
+if (!function_exists('vsFeldFehlerText')) {
+    function vsFeldFehlerText(array $errors, string $feld): string {
+        if (!isset($errors[$feld])) { return ''; }
+        return '<p class="vs-feld-fehler" id="fehler-' . htmlspecialchars($feld, ENT_QUOTES, 'UTF-8') . '">'
+             . htmlspecialchars((string)$errors[$feld], ENT_QUOTES, 'UTF-8') . '</p>';
     }
 }
 
@@ -251,12 +291,12 @@ if (!function_exists('handleFileUpload')) {
         $errors = [];
     
         if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'Fehler beim Hochladen der Datei';
+            $errors[] = vsUebersetzt('upl_err_failed', 'Fehler beim Hochladen der Datei');
             return ['errors' => $errors];
         }
     
         if ($file['size'] > MAX_FILE_SIZE) {
-            $errors[] = 'Datei ist zu groß (max. ' . (MAX_FILE_SIZE / 1024 / 1024) . ' MB)';
+            $errors[] = vsUebersetzt('upl_err_size', 'Datei ist zu groß (max. %s MB)', (string)(MAX_FILE_SIZE / 1024 / 1024));
             return ['errors' => $errors];
         }
     
@@ -273,12 +313,12 @@ if (!function_exists('handleFileUpload')) {
         }
     
         if (!in_array($mimeType, ALLOWED_IMAGE_TYPES)) {
-            $errors[] = 'Ungültiger Dateityp (erkannt: ' . $mimeType . ')';
+            $errors[] = vsUebersetzt('upl_err_mime', 'Ungültiger Dateityp (erkannt: %s)', (string)$mimeType);
             return ['errors' => $errors];
         }
     
         if (!in_array($extension, ALLOWED_EXTENSIONS)) {
-            $errors[] = 'Ungültige Dateiendung (erkannt: ' . $extension . ')';
+            $errors[] = vsUebersetzt('upl_err_ext', 'Ungültige Dateiendung (erkannt: %s)', (string)$extension);
             return ['errors' => $errors];
         }
     
@@ -288,7 +328,7 @@ if (!function_exists('handleFileUpload')) {
     
         // Bild optimieren und speichern
         if (!optimizeAndSaveImage($file['tmp_name'], $destination, $mimeType)) {
-            $errors[] = 'Fehler beim Optimieren des Bildes';
+            $errors[] = vsUebersetzt('upl_err_optimize', 'Fehler beim Optimieren des Bildes');
             return ['errors' => $errors];
         }
     
@@ -479,7 +519,7 @@ if (!function_exists('handleDatabaseError')) {
             'context' => $context,
             'error' => $e->getMessage()
         ]);
-        return 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.';
+        return vsUebersetzt('error_generic', 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.');
     }
 }
 
@@ -1708,8 +1748,12 @@ if (!function_exists('showPermissionDenied')) {
         header('HTTP/1.1 403 Forbidden');
         $titel   = htmlspecialchars(vsUebersetzt('access_denied', 'Zugriff verweigert'));
         $zurueck = htmlspecialchars(vsUebersetzt('btn_back_to_overview', '← Zurück zur Übersicht'));
+        // lang wie die uebrigen Seiten (WCAG 3.1.1, 6d; fehlte bisher ganz). In der
+        // Verwaltung die Sprache von backend/config.php (fr usw. -> englische Texte).
+        global $vsBackendSprache;
+        $_vsLang = $vsBackendSprache ?? (preg_match('/^[a-z]{2}$/', $_SESSION['lang'] ?? '') ? $_SESSION['lang'] : (defined('APP_LANG') ? APP_LANG : 'de'));
         $html = '<!DOCTYPE html>
-    <html>
+    <html lang="' . $_vsLang . '">
     <head>
         <meta charset="UTF-8">
         <title>' . $titel . '</title>

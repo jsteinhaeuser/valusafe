@@ -29,10 +29,19 @@ class TOTP {
     }
 
     /**
+     * Eingabe vereinheitlichen: Grossbuchstaben, ohne Leerzeichen und
+     * Bindestriche. Authenticator-Apps zeigen den Code oft als "123 456",
+     * eingefuegt kam er bis 4.9.7 als ungueltig zurueck (WCAG 3.3.8, 4.9.8).
+     */
+    public static function codeBereinigen(string $code): string {
+        return strtoupper((string)preg_replace('/[\s\-]+/u', '', $code));
+    }
+
+    /**
      * Validiert einen TOTP-Code (mit Zeitfenster-Toleranz)
      */
     public static function verify(string $secret, string $code): bool {
-        $code = trim(strtoupper($code));
+        $code = self::codeBereinigen($code);
         // Nur 6-stellige TOTP-Codes hier prüfen (Backup-Codes separat)
         if (!preg_match('/^\d{6}$/', $code)) return false;
 
@@ -90,7 +99,7 @@ class TOTP {
      * Listen von vor 4.6 - Klartext.
      */
     public static function findBackupCode(array $gespeichert, string $code): int|false {
-        $code = strtoupper(trim($code));
+        $code = self::codeBereinigen($code);
         if ($code === '' || !preg_match('/^[0-9A-F]{8}$/', $code)) {
             return false;
         }

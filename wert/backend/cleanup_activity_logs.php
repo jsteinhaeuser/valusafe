@@ -164,11 +164,11 @@ include 'layout/header_next_page.php';
 <h2>🗑️ <?php echo t('syscleanup_title'); ?></h2>
 
 <?php if ($message): ?>
-    <div class="success-message"><?php echo htmlspecialchars($message); ?></div>
+    <div class="success-message" role="status"><?php echo htmlspecialchars($message); ?></div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
+    <div class="error-message" role="alert"><?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <!-- Statistiken -->

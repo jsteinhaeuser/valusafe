@@ -276,7 +276,7 @@ function uploadSingleImage($tmpName, $originalName, $size) {
     }
     
     if (!in_array($mimeType, ALLOWED_IMAGE_TYPES)) {
-        $result['error'] = "Ungültiger Dateityp: " . basename($originalName);
+        $result['error'] = (function_exists('vsUebersetzt') ? vsUebersetzt('img_err_type', 'Ungültiger Dateityp: %s', basename($originalName)) : 'Ungültiger Dateityp: ' . basename($originalName));
         return $result;
     }
     
@@ -288,7 +288,7 @@ function uploadSingleImage($tmpName, $originalName, $size) {
         $result['success'] = true;
         $result['filename'] = $filename;
     } else {
-        $result['error'] = "Fehler beim Speichern: " . basename($originalName);
+        $result['error'] = (function_exists('vsUebersetzt') ? vsUebersetzt('img_err_save', 'Fehler beim Speichern: %s', basename($originalName)) : 'Fehler beim Speichern: ' . basename($originalName));
     }
     
     return $result;

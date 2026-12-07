@@ -100,11 +100,33 @@
     opacity: 1;
 }
 
+/* Reihenfolge per Knopf statt Ziehen (WCAG 2.5.7; 4.9.8): Pfeile mittig
+   links und rechts, 28 x 28 px - in der Aktionsleiste unten waere bei drei
+   Spalten auf dem Handy kein Platz fuer 24 px je Knopf */
+.image-move { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.image-move-btn {
+    pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%;
+    background: rgba(0,0,0,0.65); color: #fff; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.image-move-links  { left: 4px; }
+.image-move-rechts { right: 4px; }
+.image-move-btn:disabled { display: none; }
+.image-gallery-item:hover .image-move,
+.image-gallery-item:focus-within .image-move { opacity: 1; }
+
+/* Touch-Geraete haben kein Hover: Knoepfe immer zeigen (4.9.8) - bis 4.9.7
+   waren Hauptbild, Zuschneiden und Loeschen auf dem Handy unsichtbar */
+@media (hover: none) {
+    .image-actions, .image-move { opacity: 1; }
+}
+
 .image-action-btn {
     flex: 1;
     border: none;
     border-radius: 4px;
     padding: 4px;
+    min-height: 28px;                       /* WCAG 2.5.8: mind. 24 px (4.9.8) */
     font-size: 14px;
     cursor: pointer;
     background: rgba(255,255,255,0.2);

@@ -442,7 +442,7 @@ include 'header_next_page.php';
 ?>
 <style>
 .qr-controls {
-    background: rgba(255,255,255,0.6);
+    background: var(--vs-surface);
     border: 1px solid rgba(0,0,0,0.08);
     border-radius: 16px;
     padding: 16px 20px;
@@ -460,7 +460,7 @@ include 'header_next_page.php';
     margin: 0 0 30px;
 }
 .qr-card {
-    background: rgba(255,255,255,0.7);
+    background: var(--vs-surface);
     border: 1px solid rgba(0,0,0,0.09);
     border-radius: 16px;
     padding: 18px 14px 14px;
@@ -480,13 +480,13 @@ include 'header_next_page.php';
 .qr-name {
     font-weight: 600;
     font-size: 14px;
-    color: #1e293b;
+    color: var(--vs-text);   /* war #1e293b - in Midnight dunkel auf dunkel (4.9.8) */
     margin-bottom: 3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.qr-category { font-size: 12px; color: #64748b; margin-bottom: 11px; min-height: 16px; }
+.qr-category { font-size: 12px; color: var(--vs-text-muted); margin-bottom: 11px; min-height: 16px; }
 .qr-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .qr-btn {
     padding: 6px 12px;
@@ -495,16 +495,16 @@ include 'header_next_page.php';
     font-weight: 500;
     cursor: pointer;
     border: 1px solid rgba(0,0,0,0.12);
-    background: rgba(255,255,255,0.8);
-    color: #374151;
+    background: var(--vs-surface);
+    color: var(--vs-text);
     text-decoration: none;
     transition: all 0.15s;
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
-.qr-btn:hover { background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-.qr-btn-primary { background: var(--primary-color, #3498db); color: white; border-color: transparent; }
+.qr-btn:hover { background: var(--vs-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.qr-btn-primary { background: var(--primary-color, #3498db); color: var(--vs-accent-text, #fff); border-color: transparent; }
 .qr-btn-primary:hover { opacity: 0.88; box-shadow: none; }
 @media print {
     .qr-controls, .qr-actions, .no-print { display: none !important; }
@@ -520,7 +520,7 @@ include 'header_next_page.php';
     <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
         <a href="index.php" class="btn">← <?php echo t('btn_back'); ?></a>
         <h2 style="margin:0; border:none; padding:0;">📱 <?php echo t('nav_export_qr'); ?></h2>
-        <span style="font-size:13px; color:#64748b;"><?php echo $h($was === 'raeume'
+        <span style="font-size:13px; color: var(--vs-text-muted);"><?php echo $h($was === 'raeume'
             ? sprintf(vsUebersetzt('qr_rooms_count', '%d Räume'), count($etiketten))
             : sprintf(t('qr_items_count'), count($etiketten))); ?></span>
         <?php if ($bogen && $etiketten): ?>
@@ -535,14 +535,14 @@ include 'header_next_page.php';
             <input type="hidden" name="ids" value="<?php echo $h(implode(',', $selectedIds)); ?>">
         <?php endif; ?>
         <label for="qr_was" style="font-size:14px; font-weight:500; margin:0; white-space:nowrap;"><?php echo $h(vsUebersetzt('qr_labels_for', 'Etiketten für')); ?>:</label>
-        <select id="qr_was" name="was" class="form-control" style="max-width:170px; margin:0;" onchange="this.form.submit()">
+        <select id="qr_was" name="was" class="form-control" style="max-width:170px; margin:0;">
             <option value=""><?php echo $h(vsUebersetzt('qr_items', 'Gegenstände')); ?></option>
             <option value="raeume" <?php echo $was === 'raeume' ? 'selected' : ''; ?>><?php echo $h(vsUebersetzt('qr_rooms', 'Räume')); ?></option>
         </select>
 
         <?php if ($was !== 'raeume' && !$selectedIds): ?>
         <label for="qr_kategorie" style="font-size:14px; font-weight:500; margin:0; white-space:nowrap;"><?php echo t('col_kategorie'); ?>:</label>
-        <select id="qr_kategorie" name="kategorie" class="form-control" style="max-width:220px; margin:0;" onchange="this.form.submit()">
+        <select id="qr_kategorie" name="kategorie" class="form-control" style="max-width:220px; margin:0;">
             <option value="0"><?php echo t('placeholder_all_categories'); ?></option>
             <?php foreach ($categories as $cat): ?>
                 <option value="<?php echo (int)$cat['id']; ?>" <?php echo $filterCategory == $cat['id'] ? 'selected' : ''; ?>>
@@ -558,7 +558,7 @@ include 'header_next_page.php';
         <?php endif; ?>
 
         <label for="qr_bogen" style="font-size:14px; font-weight:500; margin:0; white-space:nowrap;"><?php echo $h(vsUebersetzt('qr_output', 'Ausgabe')); ?>:</label>
-        <select id="qr_bogen" name="bogen" class="form-control" style="max-width:300px; margin:0;" onchange="this.form.submit()">
+        <select id="qr_bogen" name="bogen" class="form-control" style="max-width:300px; margin:0;">
             <option value=""><?php echo $h(vsUebersetzt('qr_output_screen', 'Bildschirm-Raster')); ?></option>
             <?php foreach (vsEtikettFormate() as $schluessel => $f): ?>
                 <option value="<?php echo $h($schluessel); ?>" <?php echo $bogenKey === $schluessel ? 'selected' : ''; ?>>
@@ -584,7 +584,8 @@ include 'header_next_page.php';
             </select>
         </div>
         <?php endif; ?>
-        <noscript><button type="submit" class="btn btn-secondary"><?php echo $h(vsUebersetzt('qr_show', 'Anzeigen')); ?></button></noscript>
+        <?php // Auswahl wirkt erst per Knopf, nicht schon beim Auswaehlen (WCAG 3.2.2; 4.9.8) ?>
+        <?php if (!$bogen): ?><button type="submit" class="btn btn-secondary"><?php echo $h(vsUebersetzt('qr_show', 'Anzeigen')); ?></button><?php endif; ?>
     </form>
     <?php if ($bogen): ?>
         <p style="font-size:13px; color:#595959; margin:-8px 0 16px;">

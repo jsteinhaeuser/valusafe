@@ -204,7 +204,7 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
 
 <?php if ($message): ?>
-    <div class="alert alert-<?php echo $messageType === 'success' ? 'success' : 'danger'; ?>" style="margin-bottom:20px; padding:12px 18px; border-radius:8px; background:<?php echo $messageType === 'success' ? '#d4edda' : '#f8d7da'; ?>; color:<?php echo $messageType === 'success' ? '#155724' : '#721c24'; ?>; border:1px solid <?php echo $messageType === 'success' ? '#c3e6cb' : '#f5c6cb'; ?>;">
+    <div class="alert alert-<?php echo $messageType === 'success' ? 'success' : 'danger'; ?>" role="<?php echo $messageType === 'success' ? 'status' : 'alert'; ?>" style="margin-bottom:20px; padding:12px 18px; border-radius:8px; background:<?php echo $messageType === 'success' ? '#d4edda' : '#f8d7da'; ?>; color:<?php echo $messageType === 'success' ? '#155724' : '#721c24'; ?>; border:1px solid <?php echo $messageType === 'success' ? '#c3e6cb' : '#f5c6cb'; ?>;">
         <?php echo htmlspecialchars($message); ?>
     </div>
 <?php endif; ?>
@@ -311,9 +311,9 @@ include 'layout/header_next_page.php';
                             </td>
                             <td><strong style="color:var(--vs-success);"><?php echo $v['gesamtwert'] ? formatPrice($v['gesamtwert']) : '—'; ?></strong></td>
                             <td>
-                                <a href="insurance.php?action=items&id=<?php echo $v['id']; ?>" class="vs-btn vs-btn-sm" style="background:var(--vs-success);color:var(--vs-surface);margin-right:4px;"><i class="ti ti-package"></i> <?php echo t('bi_items'); ?></a>
-                                <a href="insurance.php?action=edit&id=<?php echo $v['id']; ?>" class="vs-btn vs-btn-sm"><i class="ti ti-pencil"></i></a>
-                                <form method="POST" action="insurance.php" style="display:inline;" onsubmit="return vsConfirmForm(event, <?php echo htmlspecialchars(json_encode(t('ins_confirm_delete')), ENT_QUOTES, 'UTF-8'); ?>);"><?php echo Security::getCSRFInput(); ?><input type="hidden" name="delete_id" value="<?php echo (int)$v['id']; ?>"><button type="submit" class="vs-btn vs-btn-sm" style="background:var(--vs-danger);color:var(--vs-surface);border:none;cursor:pointer;" aria-label="<?php echo htmlspecialchars(t('btn_delete'), ENT_QUOTES); ?>"><i class="ti ti-trash"></i></button></form>
+                                <a href="insurance.php?action=items&id=<?php echo $v['id']; ?>" class="vs-btn vs-btn-sm" style="background:var(--vs-success);color:#fff;margin-right:4px;"><i class="ti ti-package" aria-hidden="true"></i> <?php echo t('bi_items'); ?></a>
+                                <a href="insurance.php?action=edit&id=<?php echo $v['id']; ?>" class="vs-btn vs-btn-sm" aria-label="<?php echo htmlspecialchars(t('btn_edit'), ENT_QUOTES, 'UTF-8'); ?>"><i class="ti ti-pencil" aria-hidden="true"></i></a>
+                                <form method="POST" action="insurance.php" style="display:inline;" onsubmit="return vsConfirmForm(event, <?php echo htmlspecialchars(json_encode(t('ins_confirm_delete')), ENT_QUOTES, 'UTF-8'); ?>);"><?php echo Security::getCSRFInput(); ?><input type="hidden" name="delete_id" value="<?php echo (int)$v['id']; ?>"><button type="submit" class="vs-btn vs-btn-sm" style="background:var(--vs-danger);color:#fff;border:none;cursor:pointer;" aria-label="<?php echo htmlspecialchars(t('btn_delete'), ENT_QUOTES); ?>"><i class="ti ti-trash" aria-hidden="true"></i></button></form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

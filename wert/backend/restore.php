@@ -65,13 +65,13 @@ if (isset($_POST['do_restore'])) {
     $filepath = validateBackupFile($filename);
 
     if (!$filepath) {
-        $error = 'Datei nicht gefunden oder ungültig.';
+        $error = esc(t('rs_file_invalid'));
     } elseif (isDbBackup($filename)) {
 
         // ── DB-Restore ──────────────────────────────────────────────────────
         try {
             $sql = file_get_contents($filepath);
-            if ($sql === false) throw new Exception('SQL-Datei konnte nicht gelesen werden.');
+            if ($sql === false) throw new Exception(t('rs_sql_unreadable'));
 
             // Zerlegen mit helpers_datenuebernahme.php. Der fruehere Zerleger
             // hier kannte kein \' (so quotet PDO ein Hochkomma): Ein Wert wie
@@ -86,8 +86,8 @@ if (isset($_POST['do_restore'])) {
                     'file'        => $filename,
                     'unzulaessig' => $pruefung['unzulaessig'],
                 ]);
-                throw new Exception('Die Datei enthält Anweisungen, die keine ValuSafe-Sicherung schreibt. Es wurde nichts eingespielt.'
-                    . ($pruefung['unzulaessig'] ? ' Erste: ' . $pruefung['unzulaessig'][0] : ''));
+                throw new Exception(t('rs_not_valusafe')
+                    . ($pruefung['unzulaessig'] ? ' ' . sprintf(t('rs_first'), $pruefung['unzulaessig'][0]) : ''));
             }
             $statements = $pruefung['ausfuehren'];
 
@@ -121,12 +121,16 @@ if (isset($_POST['do_restore'])) {
                 'uebersprungen' => $pruefung['uebersprungen'],
             ]);
 
-            $message = "<i class='ti ti-circle-check' style='color:var(--vs-success);'></i> Datenbank wiederhergestellt aus <strong>" . esc($filename) . "</strong> — $executed Statements ausgeführt" . ($failed ? ", <strong>$failed fehlgeschlagen (siehe Fehlerlog)</strong>" : '') . ($migriert ? ", $migriert Migration(en) nachgeholt" : '') . '.'
-                     . ($pruefung['uebersprungen'] ? ' Nicht übernommen: ' . esc(implode(', ', $pruefung['uebersprungen'])) . (isSuperAdmin() ? '' : ' (Benutzer, Einstellungen und Sicherheitsprotokoll nur als SuperAdmin).') : '');
+            // Texte uebersetzt (WCAG 3.1.2, 4.9.9)
+            $message = "<i class='ti ti-circle-check' style='color:var(--vs-success);' aria-hidden='true'></i> "
+                     . sprintf(esc(t('rs_db_restored')), '<strong>' . esc($filename) . '</strong>', (int)$executed)
+                     . ($failed ? ', <strong>' . esc(sprintf(t('rs_n_failed'), (int)$failed)) . '</strong>' : '')
+                     . ($migriert ? ', ' . esc(sprintf(t('rs_n_migrated'), (int)$migriert)) : '') . '.'
+                     . ($pruefung['uebersprungen'] ? ' ' . esc(sprintf(t('rs_skipped'), implode(', ', $pruefung['uebersprungen']))) . (isSuperAdmin() ? '' : ' ' . esc(t('rs_skipped_hint'))) : '');
             $step    = 'done';
 
         } catch (Exception $e) {
-            $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> DB-Restore fehlgeschlagen: ' . esc($e->getMessage());
+            $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);" aria-hidden="true"></i> ' . esc(sprintf(t('rs_db_failed'), $e->getMessage()));
         }
 
     } elseif (isFilesBackup($filename)) {
@@ -134,7 +138,7 @@ if (isset($_POST['do_restore'])) {
         // ── Dateien-Restore ─────────────────────────────────────────────────
         try {
             $zip = new ZipArchive();
-            if ($zip->open($filepath) !== true) throw new Exception('ZIP konnte nicht geöffnet werden.');
+            if ($zip->open($filepath) !== true) throw new Exception(t('rs_zip_unopenable'));
 
             $baseDir  = realpath(__DIR__ . '/../');
             $extracted = 0;
@@ -171,15 +175,17 @@ if (isset($_POST['do_restore'])) {
                 'extracted' => $extracted,
             ]);
 
-            $message = "<i class='ti ti-circle-check' style='color:var(--vs-success);'></i> Dateien wiederhergestellt aus <strong>" . esc($filename) . "</strong> — $extracted Dateien entpackt" . ($skipped ? ", $skipped übersprungen" : "") . ".";
+            $message = "<i class='ti ti-circle-check' style='color:var(--vs-success);' aria-hidden='true'></i> "
+                     . sprintf(esc(t('rs_files_restored')), '<strong>' . esc($filename) . '</strong>', (int)$extracted)
+                     . ($skipped ? ', ' . esc(sprintf(t('rs_n_skipped'), (int)$skipped)) : '') . '.';
             $step    = 'done';
 
         } catch (Exception $e) {
-            $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Dateien-Restore fehlgeschlagen: ' . esc($e->getMessage());
+            $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);" aria-hidden="true"></i> ' . esc(sprintf(t('rs_files_failed'), $e->getMessage()));
         }
 
     } else {
-        $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Unbekannter Backup-Typ.';
+        $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);" aria-hidden="true"></i> ' . esc(t('rs_unknown_type'));
     }
 }
 
@@ -191,7 +197,7 @@ if (isset($_POST['request_restore']) && $step === 'select') {
     if (validateBackupFile($filename)) {
         $step = 'confirm';
     } else {
-        $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Datei nicht gefunden.';
+        $error = '<i class="ti ti-circle-x" style="color:var(--vs-danger);" aria-hidden="true"></i> ' . esc(t('rs_file_missing'));
     }
 }
 
@@ -224,7 +230,7 @@ include 'layout/header_next_page.php';
 <style>
 .restore-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .restore-table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid rgba(0,0,0,0.08); color: #666; }
+    text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid rgba(0,0,0,0.08); color: var(--vs-text-muted); }
 .restore-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 14px; vertical-align: middle; }
 .restore-table tr:last-child td { border-bottom: none; }
 .restore-table tr:hover td { background: rgba(0,0,0,0.02); }
@@ -251,22 +257,22 @@ include 'layout/header_next_page.php';
 
 <main class="backend-main">
 <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
-    <a href="backup.php" class="vs-btn vs-btn-secondary">← Zum Backup</a>
-    <h2 style="margin:0; border:none; padding:0;">♻️ Restore</h2>
+    <a href="backup.php" class="vs-btn vs-btn-secondary"><span aria-hidden="true">←</span> <?php echo htmlspecialchars(t('rs_to_backup'), ENT_QUOTES, 'UTF-8'); ?></a>
+    <h2 style="margin:0; border:none; padding:0;"><span aria-hidden="true">♻️</span> <?php echo htmlspecialchars(t('rs_title'), ENT_QUOTES, 'UTF-8'); ?></h2>
 </div>
 
 <?php if ($message): ?>
-<div style="background:var(--vs-success-light); border:1px solid var(--vs-success); border-radius:12px; padding:16px 20px; margin-bottom:20px; color:var(--vs-success-text); font-size:15px;">
+<div role="status" style="background:var(--vs-success-light); border:1px solid var(--vs-success); border-radius:12px; padding:16px 20px; margin-bottom:20px; color:var(--vs-success-text); font-size:15px;">
     <?php echo $message; ?>
     <div style="margin-top:12px;">
-        <a href="backup.php" class="vs-btn vs-btn-primary">← Zurück zum Backup</a>
-        <a href="../index.php" class="vs-btn vs-btn-secondary" style="margin-left:8px;">Zur Übersicht</a>
+        <a href="backup.php" class="vs-btn vs-btn-primary"><span aria-hidden="true">←</span> <?php echo htmlspecialchars(t('rs_back_to_backup'), ENT_QUOTES, 'UTF-8'); ?></a>
+        <a href="../index.php" class="vs-btn vs-btn-secondary" style="margin-left:8px;"><?php echo htmlspecialchars(t('rs_to_overview'), ENT_QUOTES, 'UTF-8'); ?></a>
     </div>
 </div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-<div style="background:#fee2e2; border:1px solid #fca5a5; border-radius:12px; padding:16px 20px; margin-bottom:20px; color:var(--vs-danger); font-size:15px;">
+<div role="alert" style="background:#fee2e2; border:1px solid #fca5a5; border-radius:12px; padding:16px 20px; margin-bottom:20px; color:var(--vs-danger); font-size:15px;">
     <?php echo $error; ?>
 </div>
 <?php endif; ?>
@@ -275,28 +281,24 @@ include 'layout/header_next_page.php';
 
 <!-- ── Bestätigungsdialog ──────────────────────────────────────────────── -->
 <div class="confirm-box">
-    <h3><i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> Restore bestätigen</h3>
-    <p style="color:#555; font-size:14px; margin:0 0 8px;">
-        Die folgende Datei wird wiederhergestellt. Dies überschreibt die aktuellen Daten
-        <strong>unwiderruflich</strong>:
+    <h3><i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <?php echo htmlspecialchars(t('rs_confirm_title'), ENT_QUOTES, 'UTF-8'); ?></h3>
+    <p style="color: var(--vs-text-muted); font-size:14px; margin:0 0 8px;">
+        <?php echo sprintf(htmlspecialchars(t('rs_confirm_text'), ENT_QUOTES, 'UTF-8'), '<strong>' . htmlspecialchars(t('rs_irreversible'), ENT_QUOTES, 'UTF-8') . '</strong>'); ?>
     </p>
     <div class="filename"><?php echo esc($confirmFile); ?></div>
 
     <?php if (isDbBackup($confirmFile)): ?>
     <div style="background:var(--vs-danger-light); border-radius:8px; padding:12px 14px; margin-bottom:20px; font-size:13px; color:#7f1d1d;">
-        <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <strong>Achtung Datenbank-Restore:</strong> Alle aktuellen Daten (Gegenstände,
-        Benutzer, Kategorien, Orte) werden durch den Backup-Stand ersetzt.
-        Die aktuelle Sitzung bleibt aktiv.
+        <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <strong><?php echo htmlspecialchars(t('rs_warn_db_title'), ENT_QUOTES, 'UTF-8'); ?></strong> <?php echo htmlspecialchars(t('rs_warn_db_text'), ENT_QUOTES, 'UTF-8'); ?>
     </div>
     <?php elseif (isFilesBackup($confirmFile)): ?>
     <div style="background:var(--vs-danger-light); border-radius:8px; padding:12px 14px; margin-bottom:20px; font-size:13px; color:#7f1d1d;">
-        <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <strong>Achtung Dateien-Restore:</strong> Alle Bilder und Dokumente im
-        Upload-Ordner werden durch den Backup-Stand ersetzt.
+        <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <strong><?php echo htmlspecialchars(t('rs_warn_files_title'), ENT_QUOTES, 'UTF-8'); ?></strong> <?php echo htmlspecialchars(t('rs_warn_files_text'), ENT_QUOTES, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
-    <p style="font-size:14px; color:#555; margin:0 0 20px;">
-        Empfehlung: Erstelle zuerst ein aktuelles Backup bevor du einen Restore durchführst.
+    <p style="font-size:14px; color: var(--vs-text-muted); margin:0 0 20px;">
+        <?php echo htmlspecialchars(t('rs_recommend'), ENT_QUOTES, 'UTF-8'); ?>
     </p>
 
     <div style="display:flex; gap:12px;">
@@ -305,11 +307,11 @@ include 'layout/header_next_page.php';
             <input type="hidden" name="do_restore" value="1">
             <input type="hidden" name="filename" value="<?php echo esc($confirmFile); ?>">
             <button type="submit" class="vs-btn vs-btn-secondary"
-                    style="background:var(--vs-danger); color:var(--vs-surface); border-color:var(--vs-danger); padding:10px 24px; font-weight:600;">
-                <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> Jetzt wiederherstellen
+                    style="background:var(--vs-danger); color: #fff; border-color:var(--vs-danger); padding:10px 24px; font-weight:600;">
+                <i class="ti ti-alert-triangle" aria-hidden="true"></i> <?php echo htmlspecialchars(t('rs_do_restore'), ENT_QUOTES, 'UTF-8'); ?>
             </button>
         </form>
-        <a href="restore.php" class="vs-btn vs-btn-secondary" style="padding:10px 24px;">Abbrechen</a>
+        <a href="restore.php" class="vs-btn vs-btn-secondary" style="padding:10px 24px;"><?php echo htmlspecialchars(t('btn_cancel'), ENT_QUOTES, 'UTF-8'); ?></a>
     </div>
 </div>
 
@@ -327,53 +329,52 @@ include 'layout/header_next_page.php';
 
 <!-- ── Warnhinweis ────────────────────────────────────────────────────────── -->
 <div class="warning-box">
-    <h3><i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> Wichtiger Hinweis</h3>
-    <p>Ein Restore überschreibt die aktuellen Daten unwiderruflich mit dem Backup-Stand.
-       Erstelle vor einem Restore immer ein aktuelles Backup als Sicherheitsnetz.</p>
+    <h3><i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i> <?php echo htmlspecialchars(t('rs_important'), ENT_QUOTES, 'UTF-8'); ?></h3>
+    <p><?php echo htmlspecialchars(t('rs_important_text'), ENT_QUOTES, 'UTF-8'); ?></p>
 </div>
 
 <!-- ── Backup-Liste ───────────────────────────────────────────────────────── -->
-<div style="background:rgba(255,255,255,0.6); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
-    <h3 style="margin:0 0 16px;">Verfügbare Backups</h3>
+<div style="background: var(--vs-surface); border:1px solid rgba(0,0,0,0.08); border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+    <h3 style="margin:0 0 16px;"><?php echo htmlspecialchars(t('rs_available'), ENT_QUOTES, 'UTF-8'); ?></h3>
 
     <?php if (empty($backups)): ?>
     <p style="text-align:center; color:var(--vs-text-muted); padding:30px;">
-        Keine Backups vorhanden. <a href="backup.php">Backup erstellen →</a>
+        <?php echo htmlspecialchars(t('rs_none'), ENT_QUOTES, 'UTF-8'); ?> <a href="backup.php"><?php echo htmlspecialchars(t('rs_create'), ENT_QUOTES, 'UTF-8'); ?> <span aria-hidden="true">→</span></a>
     </p>
     <?php else: ?>
     <table class="restore-table">
         <thead>
             <tr>
-                <th>Dateiname</th>
-                <th>Typ</th>
-                <th>Größe</th>
-                <th>Erstellt</th>
-                <th>Alter</th>
-                <th style="text-align:right;">Aktion</th>
+                <th scope="col"><?php echo htmlspecialchars(t('rs_col_file'), ENT_QUOTES, 'UTF-8'); ?></th>
+                <th scope="col"><?php echo htmlspecialchars(t('rs_col_type'), ENT_QUOTES, 'UTF-8'); ?></th>
+                <th scope="col"><?php echo htmlspecialchars(t('rs_col_size'), ENT_QUOTES, 'UTF-8'); ?></th>
+                <th scope="col"><?php echo htmlspecialchars(t('rs_col_created'), ENT_QUOTES, 'UTF-8'); ?></th>
+                <th scope="col"><?php echo htmlspecialchars(t('rs_col_age'), ENT_QUOTES, 'UTF-8'); ?></th>
+                <th scope="col" style="text-align:right;"><?php echo htmlspecialchars(t('rs_col_action'), ENT_QUOTES, 'UTF-8'); ?></th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($backups as $b): ?>
             <tr>
-                <td style="font-size:12px; font-family:monospace; color:#555;">
+                <td style="font-size:12px; font-family:monospace; color: var(--vs-text-muted);">
                     <?php echo esc($b['filename']); ?>
                 </td>
                 <td>
                     <?php if (isDbBackup($b['filename'])): ?>
-                        <span style="background:#dbeafe; color:var(--vs-accent); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;">🗄️ DB</span>
+                        <span style="background:var(--vs-accent-light); color:var(--vs-accent-on-light); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;">🗄️ DB</span>
                     <?php else: ?>
-                        <span style="background:var(--vs-success-light); color:var(--vs-success-text); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;"><i class="ti ti-photo"></i> Dateien</span>
+                        <span style="background:var(--vs-success-light); color:var(--vs-success-text); padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;"><i class="ti ti-photo" aria-hidden="true"></i> <?php echo htmlspecialchars(t('rs_type_files'), ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php endif; ?>
                 </td>
                 <td><?php echo formatBytes($b['size']); ?></td>
                 <td><?php echo date('d.m.Y H:i', $b['modified']); ?></td>
                 <td style="color:var(--vs-text-muted); font-size:13px;">
                     <?php if ($b['age_days'] === 0): ?>
-                        <span style="color:var(--vs-success);">Heute</span>
+                        <span style="color:var(--vs-success);"><?php echo htmlspecialchars(t('rs_today'), ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php elseif ($b['age_days'] === 1): ?>
-                        <span style="color:var(--vs-warning);">Gestern</span>
+                        <span style="color:var(--vs-warning);"><?php echo htmlspecialchars(t('rs_yesterday'), ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php else: ?>
-                        <?php echo $b['age_days']; ?> Tage
+                        <?php echo htmlspecialchars(sprintf(t('rs_n_days'), (int)$b['age_days']), ENT_QUOTES, 'UTF-8'); ?>
                     <?php endif; ?>
                 </td>
                 <td style="text-align:right;">
@@ -382,8 +383,9 @@ include 'layout/header_next_page.php';
                         <input type="hidden" name="request_restore" value="1">
                         <input type="hidden" name="filename" value="<?php echo esc($b['filename']); ?>">
                         <button type="submit" class="vs-btn vs-btn-secondary"
-                                style="padding:6px 14px; font-size:13px; background:var(--vs-danger); color:var(--vs-surface); border-color:var(--vs-danger);">
-                            ♻️ Restore
+                                aria-label="<?php echo htmlspecialchars(t('rs_title') . ': ' . $b['filename'], ENT_QUOTES, 'UTF-8'); ?>"
+                                style="padding:6px 14px; font-size:13px; background:var(--vs-danger); color: #fff; border-color:var(--vs-danger);">
+                            <span aria-hidden="true">♻️</span> <?php echo htmlspecialchars(t('rs_title'), ENT_QUOTES, 'UTF-8'); ?>
                         </button>
                     </form>
                 </td>

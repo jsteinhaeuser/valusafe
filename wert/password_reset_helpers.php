@@ -94,13 +94,20 @@ if (!function_exists('vsResetBasisAdresse')) {
 
 if (!function_exists('sendPasswordResetEmail')) {
     function sendPasswordResetEmail(string $toEmail, string $resetLink, string $appName): bool {
-        $subject = $appName . ': Passwort zurücksetzen';
-        $body  = "Hallo,\n\n";
-        $body .= "für dein $appName-Konto wurde ein Passwort-Reset angefordert.\n";
-        $body .= "Falls du das nicht warst, kannst du diese E-Mail ignorieren.\n\n";
-        $body .= "Zum Zurücksetzen des Passworts hier klicken (1 Stunde gültig):\n";
+        // Sprache: die der Seite "Passwort vergessen" (Sitzung, Cookie oder Browser), 6d
+        // (forgot_password.php laedt helpers.php nicht, daher t() direkt)
+        $tx = static function (string $k, string $f, ...$w): string {
+            $v = function_exists('t') ? (string)t($k) : $k;
+            $text = ($v === '' || $v === $k) ? $f : $v;
+            return $w ? sprintf($text, ...$w) : $text;
+        };
+        $subject = $tx('pwr_mail_subject', '%s: Passwort zurücksetzen', $appName);
+        $body  = $tx('pwr_mail_hello', 'Hallo,') . "\n\n";
+        $body .= $tx('pwr_mail_requested', 'für dein %s-Konto wurde ein Passwort-Reset angefordert.', $appName) . "\n";
+        $body .= $tx('pwr_mail_ignore', 'Falls du das nicht warst, kannst du diese E-Mail ignorieren.') . "\n\n";
+        $body .= $tx('pwr_mail_click', 'Zum Zurücksetzen des Passworts hier klicken (1 Stunde gültig):') . "\n";
         $body .= $resetLink . "\n\n";
-        $body .= "Viele Grüße\n$appName";
+        $body .= $tx('pwr_mail_regards', 'Viele Grüße') . "\n$appName";
 
         // Absender aus APP_URL, nicht aus dem Host-Header (OWASP-A07-002)
         $basis = vsResetBasisAdresse();

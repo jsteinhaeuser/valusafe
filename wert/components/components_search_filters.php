@@ -223,13 +223,17 @@ $hasFilters = hasActiveFilters($currentFilters);
             <?php if (isset($items_per_page)): ?>
             <div style="display:flex; align-items:center; gap:5px;">
                 <label for="per_page_stats" style="font-size:13px; white-space:nowrap; color:#595959;"><?php echo t('per_page'); ?>:</label>
-                <select id="per_page_stats" onchange="changePerPage(this.value)"
-                        style="padding:4px 8px; border-radius:4px; border:1px solid #ddd; font-size:13px;">
+                <select id="per_page_stats"
+                        style="padding:4px 8px; border-radius:4px; border:1px solid var(--vs-border-strong,#767676); font-size:13px; background:var(--vs-surface,#fff); color:var(--vs-text,#222);">
                     <option value="10"  <?php echo $items_per_page == 10  ? 'selected' : ''; ?>>10</option>
                     <option value="20"  <?php echo $items_per_page == 20  ? 'selected' : ''; ?>>20</option>
                     <option value="50"  <?php echo $items_per_page == 50  ? 'selected' : ''; ?>>50</option>
                     <option value="100" <?php echo $items_per_page == 100 ? 'selected' : ''; ?>>100</option>
                 </select>
+                <?php // Wechsel erst per Knopf (WCAG 3.2.2; 4.9.8) ?>
+                <button type="button" class="btn btn-secondary vs-anwenden-btn"
+                        aria-label="<?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars(t('per_page'), ENT_QUOTES, 'UTF-8'); ?>"
+                        onclick="changePerPage(document.getElementById('per_page_stats').value)"><?php echo htmlspecialchars(t('btn_apply'), ENT_QUOTES, 'UTF-8'); ?></button>
             </div>
             <?php endif; ?>
         </div>

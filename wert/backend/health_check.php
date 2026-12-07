@@ -27,6 +27,8 @@ if (($_GET['ajax'] ?? '') === 'single') {
 }
 
 $pageTitle = 'Health Check';
+// Technisches Pruefwerkzeug (Texte wie im Hub), bewusst deutsch: lang="de" (WCAG 3.1.2, 4.9.9)
+$vsInhaltSprache = 'de';
 include 'layout/header_next_page.php';
 ?>
 
@@ -34,7 +36,7 @@ include 'layout/header_next_page.php';
 
     <div class="activity-timeline" style="margin-bottom: 24px;">
         <h2><i class="ti ti-stethoscope"></i> Health Check</h2>
-        <p style="color:#888; margin-bottom: 16px;">
+        <p style="color:var(--vs-wcag-grey,#595959); margin-bottom: 16px;">
             Automatisierter Test der wichtigsten Funktionen und Dateien dieser Instanz
             (<code style="background: var(--vs-surface-2); padding: 2px 6px; border-radius: 4px;"><?php echo htmlspecialchars($baseUrl); ?></code>).
             Hilft, Server-Fehler oder fehlende bzw. beschädigte Dateien schnell zu erkennen.
@@ -50,9 +52,9 @@ include 'layout/header_next_page.php';
         </div>
 
         <div style="display:flex; gap:24px; margin-bottom:20px;">
-            <div><strong id="hcOk" style="color: var(--vs-success, #10b981); font-size:22px;">0</strong> <span style="color:#888; font-size:12px;">OK</span></div>
-            <div><strong id="hcErr" style="color: var(--vs-danger, #ef4444); font-size:22px;">0</strong> <span style="color:#888; font-size:12px;">Fehler</span></div>
-            <div><strong id="hcTot" style="font-size:22px;"><?php echo count(hc_check_list()); ?></strong> <span style="color:#888; font-size:12px;">Gesamt</span></div>
+            <div><strong id="hcOk" style="color: var(--vs-wcag-success, #166534); font-size:22px;">0</strong> <span style="color:var(--vs-wcag-grey,#595959); font-size:12px;">OK</span></div>
+            <div><strong id="hcErr" style="color: var(--vs-wcag-danger, #c0392b); font-size:22px;">0</strong> <span style="color:var(--vs-wcag-grey,#595959); font-size:12px;">Fehler</span></div>
+            <div><strong id="hcTot" style="font-size:22px;"><?php echo count(hc_check_list()); ?></strong> <span style="color:var(--vs-wcag-grey,#595959); font-size:12px;">Gesamt</span></div>
         </div>
 
         <table class="backend-table" style="margin-left:0; width:100%;">
@@ -73,14 +75,14 @@ include 'layout/header_next_page.php';
                         <span style="font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:8px;
                             <?php
                             echo match($c['tag']) {
-                                'crit' => 'background:rgba(239,68,68,.15); color:#ef4444;',
-                                'sec'  => 'background:rgba(59,130,246,.15); color:#2563eb;',
-                                default=> 'background:rgba(16,185,129,.15); color:#059669;',
+                                'crit' => 'background:var(--vs-surface,#fff); border:1px solid currentColor; color:var(--vs-wcag-danger,#c0392b);',
+                                'sec'  => 'background:var(--vs-surface,#fff); border:1px solid currentColor; color:var(--vs-wcag-info,#1e3a8a);',
+                                default=> 'background:var(--vs-surface,#fff); border:1px solid currentColor; color:var(--vs-wcag-success,#166534);',
                             };
                             ?>"><?php echo ['crit'=>'kritisch','sec'=>'sicherheit','func'=>'funktion'][$c['tag']]; ?></span>
                     </td>
-                    <td id="hc-detail-<?php echo $c['id']; ?>" style="color:#888; font-size:12px;">–</td>
-                    <td id="hc-ms-<?php echo $c['id']; ?>" style="text-align:right; color:#888; font-size:12px;">–</td>
+                    <td id="hc-detail-<?php echo $c['id']; ?>" style="color:var(--vs-wcag-grey,#595959); font-size:12px;">–</td>
+                    <td id="hc-ms-<?php echo $c['id']; ?>" style="text-align:right; color:var(--vs-wcag-grey,#595959); font-size:12px;">–</td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

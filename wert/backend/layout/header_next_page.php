@@ -61,8 +61,11 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
 ?>
 <!DOCTYPE html>
 <?php // lang = gewaehlte Sprache des Benutzers (WCAG 3.1.1; bis 4.3.33 immer die
-      // Installationssprache APP_LANG - Bildschirmleser lasen Englisch mit deutscher Stimme). ?>
-<html lang="<?php echo preg_match('/^[a-z]{2}$/', $_SESSION['lang'] ?? '') ? $_SESSION['lang'] : (defined('APP_LANG') ? APP_LANG : 'de'); ?>">
+      // Installationssprache APP_LANG - Bildschirmleser lasen Englisch mit deutscher Stimme).
+      // Seit 4.9.9: Sprachen ohne backend/lang (fr, es ...) bekommen eine durchgehend
+      // englische Verwaltung (backend/config.php), dann steht hier "en".
+      $_vsSeitenSprache = $vsBackendSprache ?? (preg_match('/^[a-z]{2}$/', $_SESSION['lang'] ?? '') ? $_SESSION['lang'] : (defined('APP_LANG') ? APP_LANG : 'de')); ?>
+<html lang="<?php echo htmlspecialchars($_vsSeitenSprache, ENT_QUOTES, 'UTF-8'); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -89,15 +92,15 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
         <i class="ti ti-shield-check" aria-hidden="true"></i>
     </a>
     <nav class="vs-rail-nav" aria-label="<?php echo tn('nav_aria_menu', 'Hauptmenü'); ?>">
-        <a class="vs-rail-btn <?php echo $_currentPage === 'index.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn "
            href="../index.php" title="<?php echo tn('page_overview', 'Übersicht'); ?>">
             <i class="ti ti-layout-cards" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['dashboard.php']) ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn "
            href="../dashboard.php" title="<?php echo tn('nav_dashboard', 'Dashboard'); ?>">
             <i class="ti ti-chart-pie" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'insurance.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn "
            href="../insurance.php" title="<?php echo tn('nav_insurance', 'Versicherungen'); ?>">
             <i class="ti ti-shield" aria-hidden="true"></i>
         </a>
@@ -106,11 +109,11 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
             <i class="ti ti-alert-triangle" aria-hidden="true"></i>
         </a>
         <?php endif; ?>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'stats.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'stats.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'stats.php' ? ' aria-current="page"' : ''; ?>
            href="stats.php" title="<?php echo tn('nav_stats', 'Statistiken'); ?>">
             <i class="ti ti-chart-bar" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'gallery.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'gallery.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'gallery.php' ? ' aria-current="page"' : ''; ?>
            href="gallery.php" title="<?php echo tn('nav_gallery', 'Galerie'); ?>">
             <i class="ti ti-photo" aria-hidden="true"></i>
         </a>
@@ -118,12 +121,12 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
     <div class="vs-rail-spacer"></div>
     <div class="vs-rail-foot">
         <?php if (function_exists('isSuperAdmin') && isSuperAdmin()): ?>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'superadmin.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'superadmin.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'superadmin.php' ? ' aria-current="page"' : ''; ?>
            href="superadmin.php" title="SuperAdmin">
             <i class="ti ti-crown" aria-hidden="true"></i>
         </a>
         <?php endif; ?>
-        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['index.php','users.php','categories.php','locations.php','backup.php','restore.php','datenuebernahme.php','logs.php','system.php','permissions.php','update.php']) ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo in_array($_currentPage, ['index.php','users.php','categories.php','locations.php','backup.php','restore.php','datenuebernahme.php','logs.php','system.php','permissions.php','update.php']) ? 'vs-rail-on' : ''; ?>"<?php echo in_array($_currentPage, ['index.php','users.php','categories.php','locations.php','backup.php','restore.php','datenuebernahme.php','logs.php','system.php','permissions.php','update.php']) ? ' aria-current="page"' : ''; ?>
            href="index.php" title="<?php echo tn('nav_admin', 'Admin'); ?>">
             <i class="ti ti-settings-2" aria-hidden="true"></i>
         </a>
@@ -131,7 +134,7 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
            title="<?php echo htmlspecialchars(tn('nav_help', 'Hilfe & Informationen'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(tn('nav_help', 'Hilfe & Informationen'), ENT_QUOTES, 'UTF-8'); ?>">
             <i class="ti ti-info-circle" aria-hidden="true"></i>
         </a>
-        <a class="vs-rail-btn <?php echo $_currentPage === 'settings.php' ? 'vs-rail-on' : ''; ?>"
+        <a class="vs-rail-btn <?php echo $_currentPage === 'settings.php' ? 'vs-rail-on' : ''; ?>"<?php echo $_currentPage === 'settings.php' ? ' aria-current="page"' : ''; ?>
            href="../settings.php" title="<?php echo tn('nav_settings', 'Einstellungen'); ?>">
             <i class="ti ti-settings" aria-hidden="true"></i>
         </a>
@@ -148,7 +151,14 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
         <a href="../index.php" class="vs-topstrip-back" aria-label="<?php echo htmlspecialchars(tn('btn_back', 'Zurück'), ENT_QUOTES, 'UTF-8'); ?>" style="color:var(--vs-muted,#64748b);text-decoration:none;display:flex;align-items:center;gap:6px;font-size:13px;">
             <i class="ti ti-arrow-left" aria-hidden="true"></i>
         </a>
+        <?php // Seitentitel als h1 (WCAG 1.3.1/2.4.6, Schritt 3): jede Verwaltungsseite
+              // hat damit genau eine Hauptueberschrift. Seiten mit eigener h1 setzen
+              // vor dem Einbinden $vsSeiteHatH1 = true - dann bleibt es ein span. ?>
+        <?php if (empty($vsSeiteHatH1)): ?>
+        <h1 class="vs-context vs-context-h1"><?php echo htmlspecialchars($_pageTitle); ?></h1>
+        <?php else: ?>
         <span class="vs-context"><?php echo htmlspecialchars($_pageTitle); ?></span>
+        <?php endif; ?>
         <div class="vs-strip-right">
             <?php if (function_exists('canEdit') && canEdit()): ?>
             <a href="../add.php" class="vs-add-btn">
@@ -163,7 +173,11 @@ if (file_exists(__DIR__ . '/../update_check.php')) {
     <div class="vs-workspace">
         <?php // Die meisten Verwaltungsseiten haben ein eigenes <main class="backend-main">;
               // Seiten ohne setzen $vsEigenesMain = false vor dem Einbinden. ?>
-        <div class="vs-page-content" id="hauptinhalt" tabindex="-1"<?php echo (isset($vsEigenesMain) && !$vsEigenesMain) ? ' role="main"' : ''; ?>>
+        <?php // Seiten nur fuer den Betreiber (SuperAdmin, Health-Check) bleiben deutsch:
+              // $vsInhaltSprache = 'de' (WCAG 3.1.2, 4.9.9). $_vsSeitenSprache steht oben am html.
+              $_vsTextSprache = $vsInhaltSprache ?? $_vsSeitenSprache;
+              $_vsInhaltLang = ($_vsTextSprache !== $_vsSeitenSprache) ? ' lang="' . htmlspecialchars($_vsTextSprache, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>
+        <div class="vs-page-content" id="hauptinhalt" tabindex="-1"<?php echo $_vsInhaltLang; ?><?php echo (isset($vsEigenesMain) && !$vsEigenesMain) ? ' role="main"' : ''; ?>>
         <?php
         // Hinweis auf eine neue ValuSafe-Version (4.7, backend/update.php). Liest
         // nur den Zwischenspeicher der letzten Abfrage - gefragt wird auf der

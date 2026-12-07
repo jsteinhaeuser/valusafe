@@ -22,9 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['unlock_account'])) {
     if (!empty($username)) {
         try {
             $loginAttempts->clearAttempts($username, '');
-            $message = "Account '$username' wurde erfolgreich entsperrt.";
+            $message = sprintf(t('ls_unlocked'), $username);
         } catch (Exception $e) {
-            $error = 'Fehler beim Entsperren: ' . $e->getMessage();
+            error_log('login_security entsperren: ' . $e->getMessage());
+            $error = t('ls_unlock_failed');
         }
     }
 }
@@ -43,7 +44,8 @@ try {
         'top_users' => []
     ];
     $lockedAccounts = [];
-    $error = 'Fehler beim Laden der Statistiken: ' . $e->getMessage();
+    error_log('login_security Statistik: ' . $e->getMessage());
+    $error = t('ls_stats_failed');
 }
 
 // Erfolgsrate berechnen
@@ -58,14 +60,14 @@ include 'layout/header_next_page.php';
 <main class="backend-main">
     
     <?php if ($message): ?>
-        <div class="alert alert-success">
-            <strong><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> Erfolg!</strong> <?php echo htmlspecialchars($message); ?>
+        <div class="alert alert-success" role="status">
+            <strong><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo htmlspecialchars(t('ls_success'), ENT_QUOTES, 'UTF-8'); ?></strong> <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
     
     <?php if ($error): ?>
-        <div class="alert alert-danger">
-            <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Fehler!</strong> <?php echo htmlspecialchars($error); ?>
+        <div class="alert alert-danger" role="alert">
+            <strong><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo htmlspecialchars(t('ls_error'), ENT_QUOTES, 'UTF-8'); ?></strong> <?php echo htmlspecialchars($error); ?>
         </div>
     <?php endif; ?>
     
@@ -75,7 +77,7 @@ include 'layout/header_next_page.php';
             <div class="widget-header">
                 <div>
                     <div class="widget-value" style="color: var(--vs-danger);"><?php echo $stats['locked_accounts'] ?? 0; ?></div>
-                    <div class="widget-label"><i class="ti ti-lock"></i> Gesperrte Accounts</div>
+                    <div class="widget-label"><i class="ti ti-lock"></i> <?php echo htmlspecialchars(t('ls_locked_accounts'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-lock"></i></div>
             </div>
@@ -85,7 +87,7 @@ include 'layout/header_next_page.php';
             <div class="widget-header">
                 <div>
                     <div class="widget-value" style="color: var(--vs-danger);"><?php echo number_format($stats['failed_24h'] ?? 0, 0, ',', '.'); ?></div>
-                    <div class="widget-label"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> Fehlversuche (24h)</div>
+                    <div class="widget-label"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo htmlspecialchars(t('ls_failed_24h'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i></div>
             </div>
@@ -95,7 +97,7 @@ include 'layout/header_next_page.php';
             <div class="widget-header">
                 <div>
                     <div class="widget-value" style="color: var(--vs-success);"><?php echo number_format($stats['success_24h'] ?? 0, 0, ',', '.'); ?></div>
-                    <div class="widget-label"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> Erfolgreiche Logins (24h)</div>
+                    <div class="widget-label"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo htmlspecialchars(t('ls_success_24h'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i></div>
             </div>
@@ -107,7 +109,7 @@ include 'layout/header_next_page.php';
                     <div class="widget-value" style="color: <?php echo $success_rate >= 90 ? 'var(--vs-success)' : ($success_rate >= 70 ? 'var(--vs-warning)' : 'var(--vs-danger)'); ?>;">
                         <?php echo $success_rate; ?>%
                     </div>
-                    <div class="widget-label"><i class="ti ti-chart-bar"></i> Erfolgsrate (24h)</div>
+                    <div class="widget-label"><i class="ti ti-chart-bar"></i> <?php echo htmlspecialchars(t('ls_success_rate_24h'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-chart-bar"></i></div>
             </div>
@@ -116,17 +118,17 @@ include 'layout/header_next_page.php';
     
     <!-- Gesperrte Accounts -->
     <div class="activity-timeline" style="margin-bottom: 30px;">
-        <h2><i class="ti ti-lock"></i> Gesperrte Accounts</h2>
+        <h2><i class="ti ti-lock"></i> <?php echo htmlspecialchars(t('ls_locked_accounts'), ENT_QUOTES, 'UTF-8'); ?></h2>
         
         <?php if (count($lockedAccounts) > 0): ?>
             <table class="backend-table">
                 <thead>
                     <tr>
-                        <th>Benutzername</th>
-                        <th style="width: 150px;">IP-Adresse</th>
-                        <th style="width: 120px;">Fehlversuche</th>
-                        <th style="width: 180px;">Letzter Versuch</th>
-                        <th style="width: 150px;">Aktionen</th>
+                        <th><?php echo htmlspecialchars(t('ls_username'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 150px;"><?php echo htmlspecialchars(t('ls_ip'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 120px;"><?php echo htmlspecialchars(t('ls_failed'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 180px;"><?php echo htmlspecialchars(t('ls_last_attempt'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 150px;"><?php echo htmlspecialchars(t('ls_actions'), ENT_QUOTES, 'UTF-8'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -155,7 +157,7 @@ include 'layout/header_next_page.php';
                                     <?php echo Security::getCSRFInput(); ?>
                                     <input type="hidden" name="username" value="<?php echo htmlspecialchars($account['username']); ?>">
                                     <button type="submit" name="unlock_account" class="vs-btn vs-btn-sm vs-btn-primary">
-                                        <i class="ti ti-lock-open"></i> Entsperren
+                                        <i class="ti ti-lock-open"></i> <?php echo htmlspecialchars(t('ls_unlock'), ENT_QUOTES, 'UTF-8'); ?>
                                     </button>
                                 </form>
                             </td>
@@ -166,9 +168,9 @@ include 'layout/header_next_page.php';
         <?php else: ?>
             <div style="text-align: center; padding: 40px; color: #999;">
                 <div style="font-size: 48px; margin-bottom: 15px;"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i></div>
-                <p>Keine gesperrten Accounts</p>
+                <p><?php echo htmlspecialchars(t('ls_none_locked'), ENT_QUOTES, 'UTF-8'); ?></p>
                 <p style="font-size: 13px; color: #999; margin-top: 5px;">
-                    Alle Accounts sind aktiv und nicht gesperrt.
+                    <?php echo htmlspecialchars(t('ls_all_active'), ENT_QUOTES, 'UTF-8'); ?>
                 </p>
             </div>
         <?php endif; ?>
@@ -177,14 +179,14 @@ include 'layout/header_next_page.php';
     <!-- Top IPs mit Fehlversuchen -->
     <?php if (isset($stats['top_ips']) && count($stats['top_ips']) > 0): ?>
         <div class="activity-timeline" style="margin-bottom: 30px;">
-            <h2><i class="ti ti-world"></i> Top IP-Adressen mit Fehlversuchen (24h)</h2>
+            <h2><i class="ti ti-world"></i> <?php echo htmlspecialchars(t('ls_top_ips'), ENT_QUOTES, 'UTF-8'); ?></h2>
             
             <table class="backend-table">
                 <thead>
                     <tr>
-                        <th>IP-Adresse</th>
-                        <th style="width: 150px;">Fehlversuche</th>
-                        <th style="width: 180px;">Letzter Versuch</th>
+                        <th><?php echo htmlspecialchars(t('ls_ip'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 150px;"><?php echo htmlspecialchars(t('ls_failed'), ENT_QUOTES, 'UTF-8'); ?></th>
+                        <th style="width: 180px;"><?php echo htmlspecialchars(t('ls_last_attempt'), ENT_QUOTES, 'UTF-8'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -214,48 +216,48 @@ include 'layout/header_next_page.php';
     
     <!-- Sicherheits-Einstellungen -->
     <div class="activity-timeline">
-        <h2>ℹ️ Sicherheits-Einstellungen</h2>
+        <h2><span aria-hidden="true">ℹ️</span> <?php echo htmlspecialchars(t('ls_settings'), ENT_QUOTES, 'UTF-8'); ?></h2>
         
         <div style="padding: 20px 0;">
             <table class="settings-table">
                 <tr>
                     <td style="width: 300px; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <strong>Maximale Fehlversuche</strong>
+                        <strong><?php echo htmlspecialchars(t('ls_max_attempts'), ENT_QUOTES, 'UTF-8'); ?></strong>
                     </td>
                     <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <span class="badge badge-info">5 Versuche</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <strong>Sperrdauer</strong>
-                    </td>
-                    <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <span class="badge badge-info">15 Minuten</span>
+                        <span class="badge badge-info"><?php echo htmlspecialchars(sprintf(t('ls_n_attempts'), 5), ENT_QUOTES, 'UTF-8'); ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <strong>Session-Timeout</strong>
+                        <strong><?php echo htmlspecialchars(t('ls_lock_duration'), ENT_QUOTES, 'UTF-8'); ?></strong>
                     </td>
                     <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <span class="badge badge-info">60 Minuten Inaktivität</span>
+                        <span class="badge badge-info"><?php echo htmlspecialchars(sprintf(t('ls_n_minutes'), 15), ENT_QUOTES, 'UTF-8'); ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <strong>Session-Warnung</strong>
+                        <strong><?php echo htmlspecialchars(t('ls_session_timeout'), ENT_QUOTES, 'UTF-8'); ?></strong>
                     </td>
                     <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
-                        <span class="badge badge-info">5 Minuten vor Ablauf</span>
+                        <span class="badge badge-info"><?php echo htmlspecialchars(sprintf(t('ls_n_minutes_idle'), (int)round(SESSION_LIFETIME / 60)), ENT_QUOTES, 'UTF-8'); ?></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                        <strong><?php echo htmlspecialchars(t('ls_session_warning'), ENT_QUOTES, 'UTF-8'); ?></strong>
+                    </td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                        <span class="badge badge-info"><?php echo htmlspecialchars(sprintf(t('ls_n_minutes_before'), 5), ENT_QUOTES, 'UTF-8'); ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding: 12px 0;">
-                        <strong>Automatische Bereinigung</strong>
+                        <strong><?php echo htmlspecialchars(t('ls_auto_cleanup'), ENT_QUOTES, 'UTF-8'); ?></strong>
                     </td>
                     <td style="padding: 12px 0;">
-                        <span class="badge badge-info">Einträge älter als 24 Stunden</span>
+                        <span class="badge badge-info"><?php echo htmlspecialchars(t('ls_cleanup_24h'), ENT_QUOTES, 'UTF-8'); ?></span>
                     </td>
                 </tr>
             </table>

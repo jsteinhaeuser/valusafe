@@ -2,7 +2,75 @@ ValuSafe — Changelog
 ====================
 
 Alle Änderungen, die Anwenderinnen und Anwender betreffen.
-Erzeugt am 29.11.2026 aus der Projektchronik.
+Erzeugt am 07.12.2026 aus der Projektchronik.
+
+Version 4.9.9   07.12.2026
+--------------------------
+  [Fix] Barrierefreiheit: Fünf Minuten bevor die Anmeldung wegen Untätigkeit
+        endet, fragt ValuSafe nach, ob du angemeldet bleiben willst; wer auf
+        der Seite tippt oder klickt, bleibt ohnehin angemeldet – lange
+        Formulare gehen nicht mehr verloren. Fehler in Formularen stehen jetzt
+        direkt am betroffenen Feld und sind übersetzt, und wer beim
+        Bearbeiten einen Fehler macht, behält seine Eingaben. Meldungen nach
+        dem Speichern werden vorgelesen, die Seiten „Passwort
+        zurücksetzen“ und der Duplikat-Hinweis sind übersetzt.
+  [Fix] Barrierefreiheit im Verwaltungsbereich: Die Seiten Wiederherstellen
+        und Login-Security sowie Hinweise auf der Startseite sind jetzt
+        übersetzt. Für Sprachen, in denen der Verwaltungsbereich englisch
+        erscheint (alle außer Deutsch und Englisch), ist der englische Text
+        jetzt als englisch ausgezeichnet – Screenreader lesen ihn mit der
+        richtigen Aussprache vor.
+  [Fix] Barrierefreiheit im Verwaltungsbereich: Bei anderen Sprachen als
+        Deutsch und Englisch ist die Verwaltung jetzt durchgehend englisch,
+        auch Navigation, Knöpfe und Spaltenköpfe; bisher standen dort
+        englische Texte neben Texten in der eingestellten Sprache. Die Seite
+        Rechtevergabe folgt jetzt ebenfalls der Sprache der Verwaltung. Der
+        Vorderbereich bleibt in der eingestellten Sprache.
+  [Fix] Barrierefreiheit: Fehlermeldungen beim Hochladen von Bildern und
+        Dateien, beim Speichern und auf der Seite Rechtevergabe erscheinen
+        jetzt in der eingestellten Sprache, ebenso die E-Mail zum
+        Zurücksetzen des Passworts. Die Seite Zugriff verweigert gibt ihre
+        Sprache an.
+  [Fix] Barrierefreiheit: Auf schmalen Handys werden Menübeschriftungen,
+        Kategorien und Dateinamen umbrochen statt abgeschnitten, und der
+        Hilfe-Knopf in der Verwaltung verdeckt nicht mehr „Mehr“. Breite
+        Tabellen lassen sich mit der Tastatur scrollen. Im Theme Midnight sind
+        einige Beschriftungen und Knöpfe besser lesbar (Schnellerfassung,
+        Aktivitäts-Log, Rechtevergabe, Öffentlicher Link), dazu die
+        Versionsübersicht in allen Themes.
+
+Version 4.9.8   07.12.2026
+--------------------------
+  [Fix] Barrierefreiheit: Fehlermeldungen in Formularen werden jetzt
+        vorgelesen und bekommen den Fokus, über jedem Formular steht, was das
+        Sternchen bedeutet. Die Anmeldung mit zweitem Faktor und die Seite
+        „Passwort vergessen“ sind übersetzt; ein Code aus der App darf
+        Leerzeichen enthalten. Die Spalten der Liste lassen sich per Tastatur
+        sortieren, die Diagramme der Statistik haben eine Beschreibung und die
+        Werte als Tabelle. Im dunklen Theme Midnight waren einige Kästen auf
+        den Seiten Backup, Wiederherstellen und QR-Codes kaum lesbar –
+        behoben, ebenso blasse Grautöne im Aktivitäts-Log. Die installierte
+        App lässt sich wieder ins Querformat drehen.
+  [Fix] Barrierefreiheit: Alles, was bisher nur durch Ziehen ging, hat jetzt
+        Knöpfe – die eigene Reihenfolge der Liste (▲ ▼ in der
+        Tabellenansicht), die Spalten im Spalten-Manager, die Reihenfolge der
+        Bilder (◀ ▶) sowie Verschieben und Zoomen beim Zuschneiden.
+        Auswahlfelder in der Liste, auf der Seite QR-Codes und in den
+        Protokollen wechseln die Seite erst mit „Anwenden“ bzw.
+        „Anzeigen“, ein neues Profilbild wird erst mit „Hochladen“
+        gespeichert. Auf dem Handy sind die Knöpfe auf den Bildern
+        (Hauptbild, Zuschneiden, Löschen) jetzt sichtbar. Wer auf Seite 2
+        oder später die eigene Reihenfolge änderte, brachte bisher die
+        Reihenfolge durcheinander – behoben.
+
+Version 4.9.7   07.12.2026
+--------------------------
+  [Fix] Barrierefreiheit: Jede Seite hat jetzt genau eine Hauptüberschrift
+        mit dem Seitentitel, und die Überschriften darunter folgen ohne
+        Sprünge aufeinander – in der Verwaltung, im Dashboard, in den
+        Einstellungen und auf den übrigen Seiten. Wer mit einem Screenreader
+        arbeitet, kann so über die Überschriften gezielt durch eine Seite
+        springen. Am Aussehen ändert sich nichts.
 
 Version 4.9.6   29.11.2026
 --------------------------
