@@ -11,7 +11,7 @@ include 'header_next_page.php';
 .datenschutz p, .datenschutz ul { margin-bottom: 14px; line-height: 1.7; }
 .datenschutz ul { padding-left: 20px; }
 .datenschutz li { margin-bottom: 6px; }
-.datenschutz .stand { font-size: 13px; color: #6b7280; margin-bottom: 28px; }
+.datenschutz .stand { font-size: 13px; color: var(--vs-text-muted, #4b5563); margin-bottom: 28px; }
 </style>
 
 <div class="datenschutz">
