@@ -29,6 +29,7 @@ require_once __DIR__ . '/../TOTP.php';
 if (!defined('UPLOAD_DIR')) define('UPLOAD_DIR', sys_get_temp_dir() . '/valusafe-tests-' . getmypid() . '/upload/');
 require_once __DIR__ . '/../rechte_helpers.php';
 require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../schreibweise.php';   // vsBetrag/vsDatum fuer helpers.php
 require_once __DIR__ . '/../helpers.php';
 require_once __DIR__ . '/../helpers_search.php';
 require_once __DIR__ . '/../helpers_images.php';

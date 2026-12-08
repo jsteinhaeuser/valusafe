@@ -2,7 +2,7 @@
 /**
  * changelog_data.php — Auslieferungsfassung
  *
- * Erzeugt am 07.12.2026 10:35 von bin/changelog_export.php.
+ * Erzeugt am 08.12.2026 16:14 von bin/changelog_export.php.
  * NICHT von Hand aendern — Aenderungen gehoeren in die Projektchronik,
  * aus der diese Datei bei jedem Paketbau neu entsteht.
  *
@@ -12,6 +12,18 @@
  */
 
 return [
+    [
+        'version' => '4.9.10',
+        'date' => '2026-12-08',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Beträge, Zahlen und Daten stehen jetzt in der Schreibweise der eingestellten Sprache – auf Englisch zum Beispiel €53,107.00 und 22/12/2026, auf Französisch 53 107,00 € – in der Liste, im Dashboard, in den Exporten und in der Verwaltung. Bisher galt überall die deutsche Schreibweise. Im Dashboard steht „Kaufpreis“ statt der Abkürzung „EK:“, übersetzt in alle Sprachen. Die Kopfzeile der Verwaltung heißt jetzt „Admin“ statt „Dashboard“, und im QR-Generator ist die Auswahl der Ausgabe nicht mehr abgeschnitten.',
+                'text_en' => 'Amounts, numbers and dates now follow the selected language – in English, for example, €53,107.00 and 22/12/2026, in French 53 107,00 € – in the list, on the dashboard, in exports and in the admin area. Until now German notation was used everywhere. The dashboard shows “Purchase price” instead of the German abbreviation “EK:”. The admin area header now reads “Admin” instead of “Dashboard”, and the output choice in the QR generator is no longer cut off.'
+            ]
+        ]
+    ],
     [
         'version' => '4.9.9',
         'date' => '2026-12-07',
@@ -93,36 +105,6 @@ return [
                 'public' => true,
                 'text' => 'Handy: Auf schmalen Bildschirmen (etwa 320 bis 390 Pixel) ragte die obere Leiste über den Rand hinaus, der Export-Knopf war abgeschnitten. Name und Versionsnummer werden dort jetzt wie vorgesehen ausgeblendet, Suche, Profil und Export passen wieder in die Zeile. (Die Änderung am Knopf „Schnellerfassung“ in 4.9.5 betraf diese Leiste nicht – der Knopf ist auf dem Handy ohnehin ausgeblendet.)',
                 'text_en' => 'Phone: on narrow screens (around 320 to 390 pixels) the top bar ran past the edge and the export button was cut off. Name and version number are now hidden there as intended, so search, profile and export fit on one line again. (The change to the “Quick entry” button in 4.9.5 did not affect this bar – the button is hidden on phones anyway.)'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.5',
-        'date' => '2026-11-26',
-        'entries' => [
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Update-Seite: Scheitert die Versionsabfrage, nennt die Meldung jetzt den Grund (etwa „palindrom.de antwortet mit Status 404“) statt „Antwort größer als angekündigt“. Die Meldungen der Update-Seite erscheinen jetzt in der eingestellten Sprache, bisher immer auf Deutsch.',
-                'text_en' => 'Update page: if the version check fails, the message now names the reason (such as “palindrom.de answers with status 404”) instead of “answer larger than announced”. The messages of the update page now appear in the selected language; until now they were always in German.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Barrierefreiheit: Export-Menü und Hilfefenster lassen sich jetzt vollständig mit der Tastatur bedienen – der Fokus springt beim Öffnen hinein, die Pfeiltasten wechseln im Export-Menü den Eintrag, Esc schließt und kehrt zum Knopf zurück. Der Zurück-Pfeil oben und der Schließen-Knopf der Hilfe haben jetzt einen Namen für Screenreader, die Versicherungsseite einen eigenen Seitentitel, und eine fehlgeschlagene Anmeldung wird von Screenreadern sofort angesagt.',
-                'text_en' => 'Accessibility: the export menu and the help window can now be used entirely with the keyboard – focus moves into them when they open, the arrow keys move through the export menu, Esc closes and returns to the button. The back arrow at the top and the close button of the help window now have a name for screen readers, the insurance page has its own page title, and a failed sign-in is announced by screen readers right away.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Bilder: Die Reihenfolge, die man beim Bearbeiten durch Ziehen der Bilder festlegt, wird jetzt gespeichert. Bisher sah es nur so aus – nach dem Neuladen stand wieder die alte Reihenfolge da.',
-                'text_en' => 'Images: the order you set by dragging the images while editing an item is now saved. Until now it only looked that way – after reloading, the old order was back.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Barrierefreiheit: Beim Bearbeiten lassen sich die Bilder jetzt auch mit der Tastatur vergrößern; die Großansicht ist für Screenreader als Fenster erkennbar, und Esc führt zurück zum Bild. Übersicht, Neu, Bearbeiten, Einstellungen und Versicherungen haben eine Hauptüberschrift für Screenreader. Auf sehr schmalen Bildschirmen wird der Knopf „Schnell“ oben nicht mehr abgeschnitten.',
-                'text_en' => 'Accessibility: while editing, images can now also be enlarged with the keyboard; the large view is recognisable as a window for screen readers, and Esc returns to the image. Overview, new item, edit, settings and insurance now have a main heading for screen readers. On very narrow screens the “Quick” button at the top is no longer cut off.'
             ],
             [
                 'type' => 'feature',

@@ -80,7 +80,7 @@ class WerteTest extends GeschaeftskernTestCase
         $this->assertEqualsWithDelta(1200, (float)$k['max_zeitwert'], 0.001, 'Uhr: Kaufpreis als Zeitwert');
         // "3 von 7 bewertet": ein Zeitwert von 0 zaehlt als nicht bewertet
         $this->assertSame(3, (int)$k['items_bewertet']);
-        $this->assertSame('3.850,00 €', formatPriceLocalized($k['total_value']));
+        $this->assertSame("3.850,00\u{00A0}€", formatPriceLocalized($k['total_value']));
     }
 
     public function testKategoriewertNachDerselbenRegel(): void
@@ -220,10 +220,20 @@ class WerteTest extends GeschaeftskernTestCase
 
     public function testPreisformat(): void
     {
-        $this->assertSame('1.234,50 €', formatPriceLocalized('1234.5'));
-        $this->assertSame('0,00 €', formatPriceLocalized(0));
+        $this->assertSame("1.234,50\u{00A0}€", formatPriceLocalized('1234.5'));
+        $this->assertSame("0,00\u{00A0}€", formatPriceLocalized(0));
         $this->assertSame('-', formatPriceLocalized(null));
         $this->assertSame('-', formatPriceLocalized(''));
-        $this->assertSame('-12,50 €', formatPriceLocalized(-12.5));
+        $this->assertSame("-12,50\u{00A0}€", formatPriceLocalized(-12.5));
+
+        // Schreibweise je Sprache (4.9.10)
+        $vorher = $_SESSION['lang'] ?? null;
+        $_SESSION['lang'] = 'en';
+        $this->assertSame('€1,234.50', formatPriceLocalized('1234.5'));
+        $this->assertSame('-€12.50', formatPriceLocalized(-12.5));
+        $this->assertSame('22/12/2026', vsDatum('2026-12-22'));
+        $_SESSION['lang'] = 'fr';
+        $this->assertSame("53\u{202F}107,00\u{00A0}€", formatPriceLocalized(53107));
+        if ($vorher === null) { unset($_SESSION['lang']); } else { $_SESSION['lang'] = $vorher; }
     }
 }

@@ -2,7 +2,18 @@ ValuSafe — Changelog
 ====================
 
 Alle Änderungen, die Anwenderinnen und Anwender betreffen.
-Erzeugt am 07.12.2026 aus der Projektchronik.
+Erzeugt am 08.12.2026 aus der Projektchronik.
+
+Version 4.9.10   08.12.2026
+---------------------------
+  [Fix] Beträge, Zahlen und Daten stehen jetzt in der Schreibweise der
+        eingestellten Sprache – auf Englisch zum Beispiel €53,107.00 und
+        22/12/2026, auf Französisch 53 107,00 € – in der Liste, im
+        Dashboard, in den Exporten und in der Verwaltung. Bisher galt überall
+        die deutsche Schreibweise. Im Dashboard steht „Kaufpreis“ statt
+        der Abkürzung „EK:“, übersetzt in alle Sprachen. Die Kopfzeile
+        der Verwaltung heißt jetzt „Admin“ statt „Dashboard“, und im
+        QR-Generator ist die Auswahl der Ausgabe nicht mehr abgeschnitten.
 
 Version 4.9.9   07.12.2026
 --------------------------
@@ -90,7 +101,7 @@ Version 4.9.6   29.11.2026
 Version 4.9.5   26.11.2026
 --------------------------
   [Fix] Update-Seite: Scheitert die Versionsabfrage, nennt die Meldung jetzt
-        den Grund (etwa „palindrom.de antwortet mit Status 404“) statt
+        den Grund (etwa den Statuscode 404 des Update-Servers) statt
         „Antwort größer als angekündigt“. Die Meldungen der
         Update-Seite erscheinen jetzt in der eingestellten Sprache, bisher
         immer auf Deutsch.

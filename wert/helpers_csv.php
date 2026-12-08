@@ -87,7 +87,9 @@ if (!function_exists('vsCsvExportSchreiben')) {
                 $item['ort_name'] ?? '',
                 $item['kategorie_name'] ?? '',
                 formatDateLocalized($item['kaufdatum']),
-                formatPriceLocalized($item['preis']),
+                // Normale statt geschuetzter Leerzeichen (vsBetrag, 4.9.10): Tabellen-
+                // programme erkennen "500,00 €" sonst nicht als Betrag
+                str_replace(["\u{00A0}", "\u{202F}"], ' ', formatPriceLocalized($item['preis'])),
                 $item['notizen'] ?? '',
                 $item['bild'] ?? '',
                 $item['erstellt_von'] ?? '',
