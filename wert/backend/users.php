@@ -316,7 +316,7 @@ include 'layout/header_next_page.php';
                                 echo $badges[$user['role']] ?? htmlspecialchars($user['role']);
                                 ?>
                             </td>
-                            <td><?php echo !empty($user['erstellt_am'] ?? '') ? date('d.m.Y H:i', strtotime($user['erstellt_am'])) : '–'; ?></td>
+                            <td><?php echo !empty($user['erstellt_am'] ?? '') ? vsDatum($user['erstellt_am'], true) : '–'; ?></td>
                             <td>
                                 <?php
                                 // Nur, was das Bearbeiten-Fenster braucht. Bis 4.3.33 stand hier

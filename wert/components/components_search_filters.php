@@ -192,7 +192,7 @@ $hasFilters = hasActiveFilters($currentFilters);
         <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
             <div class="stats-item">
                 <span class="stats-icon">📊</span>
-                <strong><?php echo number_format($stats['count'], 0, ',', '.'); ?></strong>
+                <strong><?php echo vsZahl($stats['count'], 0); ?></strong>
                 <span class="stats-label">
                     <?php echo ($stats['count'] == 1) ? t('stats_entry_found') : t('stats_entries_found'); ?>
                 </span>
@@ -203,14 +203,14 @@ $hasFilters = hasActiveFilters($currentFilters);
 
                 <div class="stats-item">
                     <span class="stats-label"><?php echo t('stats_total_label'); ?>:</span>
-                    <strong><?php echo number_format($stats['total_value'], 2, ',', '.'); ?> €</strong>
+                    <strong><?php echo vsBetrag($stats['total_value'], 2); ?></strong>
                 </div>
 
                 <span class="stats-divider">|</span>
 
                 <div class="stats-item">
                     <span class="stats-label"><?php echo t('dashboard_zeitwert'); ?>:</span>
-                    <strong><?php echo number_format($stats['zeitwert'], 2, ',', '.'); ?> €</strong>
+                    <strong><?php echo vsBetrag($stats['zeitwert'], 2); ?></strong>
                 </div>
             <?php endif; ?>
         </div>

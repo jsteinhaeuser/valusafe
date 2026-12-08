@@ -361,7 +361,7 @@ code.ueb-datei { background: var(--vs-surface-2); padding: 2px 6px; border-radiu
         <select id="ueb-db-datei" name="db_datei">
             <option value=""><?php echo t('takeover_none_selected'); ?></option>
             <?php foreach ($sicherungen['db'] as $n => $zeit): ?>
-            <option value="<?php echo esc($n); ?>"><?php echo esc($n); ?> (<?php echo date('d.m.Y H:i', $zeit); ?>)</option>
+            <option value="<?php echo esc($n); ?>"><?php echo esc($n); ?> (<?php echo vsDatum($zeit, true); ?>)</option>
             <?php endforeach; ?>
         </select>
         <label for="ueb-db-upload"><?php echo t('takeover_or_upload_sql'); ?></label>
@@ -374,7 +374,7 @@ code.ueb-datei { background: var(--vs-surface-2); padding: 2px 6px; border-radiu
         <select id="ueb-files-datei" name="files_datei">
             <option value=""><?php echo t('takeover_files_none'); ?></option>
             <?php foreach ($sicherungen['files'] as $n => $zeit): ?>
-            <option value="<?php echo esc($n); ?>"><?php echo esc($n); ?> (<?php echo date('d.m.Y H:i', $zeit); ?>)</option>
+            <option value="<?php echo esc($n); ?>"><?php echo esc($n); ?> (<?php echo vsDatum($zeit, true); ?>)</option>
             <?php endforeach; ?>
         </select>
         <label for="ueb-files-upload"><?php echo t('takeover_or_upload_zip'); ?></label>

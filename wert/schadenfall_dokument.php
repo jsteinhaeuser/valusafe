@@ -59,7 +59,7 @@ foreach ($zeilen as $z) {
 
 $e     = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $preis = fn($p) => function_exists('formatPriceLocalized') ? formatPriceLocalized((float)$p) : number_format((float)$p, 2, ',', '.') . ' €';
-$datum = fn($d) => $d ? date('d.m.Y', strtotime($d)) : '–';
+$datum = fn($d) => $d ? vsDatum($d) : '–';
 $lang  = preg_match('/^[a-z]{2}$/', $_SESSION['lang'] ?? '') ? $_SESSION['lang'] : (defined('APP_LANG') ? APP_LANG : 'de');
 $titel = $art === 'polizei' ? t('claims_doc_police') : t('claims_doc_insurance');
 
@@ -236,7 +236,7 @@ if (!empty($fall['aktenzeichen'])) {
     <p class="klein"><?php echo $e(t('claims_insurance_footer')); ?></p>
 <?php endif; ?>
 
-    <p class="klein"><?php echo $e(sprintf(t('claims_created_with'), date('d.m.Y'))); ?></p>
+    <p class="klein"><?php echo $e(sprintf(t('claims_created_with'), vsDatum(time()))); ?></p>
 </main>
 </body>
 </html>

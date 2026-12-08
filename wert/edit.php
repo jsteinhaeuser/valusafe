@@ -676,7 +676,7 @@ include 'header_next_page.php';
                 $sign  = $diff > 0 ? '+' : '';
             ?>
             <small style="color:<?php echo $color; ?>; font-weight:600;">
-                <?php echo $sign . number_format($diff, 2, ',', '.') . ' € (' . $sign . number_format($pct, 1, ',', '.') . ' %)'; ?>
+                <?php echo $sign . vsBetrag($diff, 2) . ' (' . $sign . vsZahl($pct, 1) . ' %)'; ?>
             </small>
             <?php endif; ?>
         </div>
@@ -733,7 +733,7 @@ include 'header_next_page.php';
             const konfidenzColor = d.konfidenz === 'hoch' ? '#1a7a40' : d.konfidenz === 'mittel' ? '#e67e22' : '#c0392b';
             let html = '<strong><i class="ti ti-currency-euro"></i> Geschätzter Marktwert: ';
             html += d.geschaetzter_wert !== null
-                ? '<span style="color:var(--vs-success);">' + parseFloat(d.geschaetzter_wert).toLocaleString('de-DE') + ' €</span>'
+                ? '<span style="color:var(--vs-success);">' + new Intl.NumberFormat('<?php echo vsJsLocale(); ?>', {style:'currency', currency:'EUR'}).format(parseFloat(d.geschaetzter_wert)) + '</span>'
                 : '<span style="color:#999;">Nicht ermittelbar</span>';
             html += '</strong>';
             html += ' &nbsp;<span style="color:' + konfidenzColor + '; font-size:12px;">(' + d.konfidenz + ')</span>';
@@ -791,9 +791,9 @@ include 'header_next_page.php';
                 $hsign  = $hdiff > 0 ? '+' : '';
             ?>
                 <tr style="border-bottom:1px solid #eee;">
-                    <td style="padding:6px 10px;"><?php echo date('d.m.Y', strtotime($h['datum'])); ?></td>
-                    <td style="padding:6px 10px; text-align:right;"><?php echo number_format($h['wert'], 2, ',', '.') . ' €'; ?></td>
-                    <td style="padding:6px 10px; text-align:right; color:<?php echo $hcolor; ?>; font-weight:600;"><?php echo $hsign . number_format($hdiff, 2, ',', '.') . ' €'; ?></td>
+                    <td style="padding:6px 10px;"><?php echo vsDatum($h['datum']); ?></td>
+                    <td style="padding:6px 10px; text-align:right;"><?php echo vsBetrag($h['wert'], 2); ?></td>
+                    <td style="padding:6px 10px; text-align:right; color:<?php echo $hcolor; ?>; font-weight:600;"><?php echo $hsign . vsBetrag($hdiff, 2); ?></td>
                     <td style="padding:6px 10px; color:#666;"><?php echo htmlspecialchars($h['notiz'] ?? ''); ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -1044,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function saveDraft() {
         // Nur speichern, wenn sich gegenüber dem Ausgangszustand wirklich etwas geändert hat
         if (!hasRealChanges()) { clearDraft(); return; }
-        var draft = { _saved: new Date().toLocaleString('de-DE') };
+        var draft = { _saved: new Date().toLocaleString('<?php echo vsJsLocale(); ?>') };
         FIELDS.forEach(function(id) {
             var el = document.getElementById(id);
             if (el) draft[id] = el.value;

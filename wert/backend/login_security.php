@@ -86,7 +86,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value" style="color: var(--vs-danger);"><?php echo number_format($stats['failed_24h'] ?? 0, 0, ',', '.'); ?></div>
+                    <div class="widget-value" style="color: var(--vs-danger);"><?php echo vsZahl($stats['failed_24h'] ?? 0, 0); ?></div>
                     <div class="widget-label"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo htmlspecialchars(t('ls_failed_24h'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i></div>
@@ -96,7 +96,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value" style="color: var(--vs-success);"><?php echo number_format($stats['success_24h'] ?? 0, 0, ',', '.'); ?></div>
+                    <div class="widget-value" style="color: var(--vs-success);"><?php echo vsZahl($stats['success_24h'] ?? 0, 0); ?></div>
                     <div class="widget-label"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo htmlspecialchars(t('ls_success_24h'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i></div>
@@ -149,7 +149,7 @@ include 'layout/header_next_page.php';
                             </td>
                             <td>
                                 <span style="font-size: 13px;">
-                                    <?php echo date('d.m.Y H:i', strtotime($account['last_attempt'])); ?>
+                                    <?php echo vsDatum($account['last_attempt'], true); ?>
                                 </span>
                             </td>
                             <td>
@@ -204,7 +204,7 @@ include 'layout/header_next_page.php';
                             </td>
                             <td>
                                 <span style="font-size: 13px;">
-                                    <?php echo date('d.m.Y H:i', strtotime($ip['last_attempt'])); ?>
+                                    <?php echo vsDatum($ip['last_attempt'], true); ?>
                                 </span>
                             </td>
                         </tr>

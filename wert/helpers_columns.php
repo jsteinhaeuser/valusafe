@@ -66,11 +66,11 @@ function formatColumnValue($column_key, $value, $item = null) {
     
     switch ($column_key) {
         case 'preis':
-            return number_format((float)$value, 2, ',', '.') . ' €';
+            return vsBetrag($value, 2);
             
         case 'kaufdatum':
             if ($value && $value != '0000-00-00') {
-                return date('d.m.Y', strtotime($value));
+                return vsDatum($value);
             }
             return '-';
             

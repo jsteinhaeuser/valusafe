@@ -77,7 +77,7 @@ if (empty($_SESSION['theme'])) { $_SESSION['theme'] = 'navy'; }
 // Gesamtwert für Topstrip (aus globalen Variablen falls verfügbar)
 $_totalItems = $total_items ?? 0;
 $_totalValue = isset($total_value) && $total_value > 0
-    ? (function_exists('formatPriceLocalized') ? formatPriceLocalized($total_value) : number_format($total_value, 0, ',', '.') . ' €')
+    ? (function_exists('formatPriceLocalized') ? formatPriceLocalized($total_value) : vsBetrag($total_value, 0))
     : null;
 
 // Suchbegriff für Topstrip-Suchfeld

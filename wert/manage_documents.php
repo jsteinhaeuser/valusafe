@@ -218,7 +218,7 @@ include 'header_next_page.php';
                         </td>
                         <td><?php echo htmlspecialchars($doc['original_name']); ?></td>
                         <td><?php echo number_format($doc['dateigröße'] / 1024, 0); ?> KB</td>
-                        <td><?php echo date('d.m.Y H:i', strtotime($doc['hochgeladen_am'])); ?></td>
+                        <td><?php echo vsDatum($doc['hochgeladen_am'], true); ?></td>
                         <td><?php echo htmlspecialchars($doc['hochgeladen_von']); ?></td>
                         <td>
                             <?php

@@ -334,7 +334,7 @@ function exportAsHTMLPDF($wertsachen, $baseUrl) {
                         <span class="cover-stat-label"><?php echo t('stats_total_value'); ?></span>
                     </div>
                     <div class="cover-stat">
-                        <span class="cover-stat-value" style="font-size:13pt;"><?php echo date('d.m.Y'); ?></span>
+                        <span class="cover-stat-value" style="font-size:13pt;"><?php echo vsDatum(time()); ?></span>
                         <span class="cover-stat-label"><?php echo t('export_date'); ?></span>
                     </div>
                 </div>

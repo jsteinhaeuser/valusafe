@@ -48,7 +48,7 @@ if (!function_exists('tn')) {
 <!-- ── Detail-Pane JS ────────────────────────────────────── -->
 <script>
 (function() {
-    var fmt = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'});
+    var fmt = new Intl.NumberFormat('<?php echo vsJsLocale(); ?>', {style:'currency', currency:'EUR'});
     // Beschriftungen aus der Sprachdatei; Grossschreibung macht .vs-dp-label (CSS)
     var L = <?php echo json_encode([
         'price'  => tn('field_price', 'Preis'),
@@ -77,7 +77,7 @@ if (!function_exists('tn')) {
         if (!s) return '—';
         var d = new Date(s);
         if (isNaN(d)) return s;
-        return d.toLocaleDateString('de-DE');
+        return d.toLocaleDateString('<?php echo vsJsLocale(); ?>', {day:'2-digit', month:'2-digit', year:'numeric'});
     }
 
     // ev: Klick-Ereignis. ev.detail === 0 heisst Tastatur (Enter/Leertaste auf

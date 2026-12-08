@@ -1011,7 +1011,7 @@ document.addEventListener('keydown', (e) => {
 
     // Entwurf speichern
     function saveDraft() {
-        var draft = { _saved: new Date().toLocaleString('de-DE') };
+        var draft = { _saved: new Date().toLocaleString('<?php echo vsJsLocale(); ?>') };
         FIELDS.forEach(function(id) {
             var el = document.getElementById(id);
             if (el) draft[id] = el.value;

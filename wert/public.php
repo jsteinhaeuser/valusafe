@@ -408,7 +408,7 @@ try {
         <span><strong><?php echo $total_items; ?></strong>Gegenstände</span>
         <span><strong><?php echo count($grouped); ?></strong>Kategorien</span>
         <?php if ($show_price && $total_value > 0): ?>
-            <span><strong><?php echo number_format($total_value, 2, ',', '.'); ?> €</strong>Gesamtwert</span>
+            <span><strong><?php echo vsBetrag($total_value, 2); ?></strong>Gesamtwert</span>
         <?php endif; ?>
     </div>
 </header>
@@ -464,7 +464,7 @@ try {
 
                         <?php if ($show_price && floatval($item['preis']) > 0): ?>
                             <span class="item-price">
-                                <?php echo number_format(floatval($item['preis']), 2, ',', '.'); ?> €
+                                <?php echo vsBetrag($item['preis'], 2); ?>
                             </span>
                         <?php endif; ?>
 

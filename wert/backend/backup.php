@@ -455,7 +455,7 @@ setTimeout(() => {
     </div>
     <div class="stat-box">
         <div class="stat-box-value" style="font-size:16px; color:<?php echo $lastBackup ? 'var(--vs-success)' : 'var(--vs-danger)'; ?>;">
-            <?php echo $lastBackup ? date('d.m.Y H:i', $lastBackup['modified']) : '—'; ?>
+            <?php echo $lastBackup ? vsDatum($lastBackup['modified'], true) : '—'; ?>
         </div>
         <div class="stat-box-label"><?php echo t('backup_last') ?: '🕐 Letztes Backup'; ?><?php if ($lastBackup && $lastBackup['age_days'] > 0): ?> (<?php echo sprintf(t('backup_days_ago') ?: 'vor %d Tagen', $lastBackup['age_days']); ?>)<?php endif; ?></div>
     </div>
@@ -598,7 +598,7 @@ setTimeout(() => {
                         <?php endif; ?>
                     </td>
                     <td><?php echo formatBytes($b['size']); ?></td>
-                    <td><?php echo date('d.m.Y H:i', $b['modified']); ?></td>
+                    <td><?php echo vsDatum($b['modified'], true); ?></td>
                     <td style="color:var(--vs-text-muted); font-size:13px;">
                         <?php
                         $today = date('Y-m-d');

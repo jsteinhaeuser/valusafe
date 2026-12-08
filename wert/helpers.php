@@ -138,7 +138,7 @@ if (!function_exists('showErrorMessages')) {
  */
 if (!function_exists('formatPrice')) {
     function formatPrice($price) {
-        return number_format($price, 2, ',', '.') . ' €';
+        return vsBetrag($price);   // Schreibweise je Sprache (db.php, 4.9.10)
     }
 }
 
@@ -146,9 +146,9 @@ if (!function_exists('formatPrice')) {
  * Formatiert Datum für Anzeige
  */
 if (!function_exists('formatDate')) {
-    function formatDate($date, $format = 'd.m.Y') {
+    function formatDate($date, $format = null) {
         if (empty($date)) return '-';
-        return date($format, strtotime($date));
+        return $format === null ? (vsDatum($date) ?: '-') : date($format, strtotime($date));
     }
 }
 
@@ -156,9 +156,9 @@ if (!function_exists('formatDate')) {
  * Formatiert Datum und Zeit für Anzeige
  */
 if (!function_exists('formatDateTime')) {
-    function formatDateTime($datetime, $format = 'd.m.Y H:i') {
+    function formatDateTime($datetime, $format = null) {
         if (empty($datetime)) return '-';
-        return date($format, strtotime($datetime));
+        return $format === null ? (vsDatum($datetime, true) ?: '-') : date($format, strtotime($datetime));
     }
 }
 
@@ -1144,7 +1144,7 @@ if (!function_exists('renderTableCell')) {
                 $pct = (($akt - $kauf) / $kauf) * 100;
                 $color = $pct > 0 ? '#27ae60' : ($pct < 0 ? '#e74c3c' : '#666');
                 $sign  = $pct > 0 ? '+' : '';
-                return '<td style="color:' . $color . '; font-weight:600;">' . $sign . number_format($pct, 1, ',', '.') . ' %</td>';
+                return '<td style="color:' . $color . '; font-weight:600;">' . $sign . vsZahl($pct, 1) . ' %</td>';
             
             case 'bewertungsdatum':
                 return '<td>' . formatDateLocalized($item['aktueller_wert_datum'] ?? null) . '</td>';
@@ -1346,7 +1346,7 @@ if (!function_exists('formatPriceLocalized')) {
         if ($price === null || $price === '') {
             return '-';
         }
-        return number_format((float)$price, 2, ',', '.') . ' €';
+        return vsBetrag($price);   // Schreibweise je Sprache (db.php, 4.9.10)
     }
 }
 
@@ -1364,7 +1364,7 @@ if (!function_exists('formatDateLocalized')) {
             return '-';
         }
     
-        return date('d.m.Y', $timestamp);
+        return vsDatum($timestamp);   // Schreibweise je Sprache (db.php, 4.9.10)
     }
 }
 
@@ -1382,7 +1382,7 @@ if (!function_exists('formatDateTimeLocalized')) {
             return '-';
         }
     
-        return date('d.m.Y H:i', $timestamp);
+        return vsDatum($timestamp, true);
     }
 }
 

@@ -271,12 +271,12 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
             <div class="cover-box-lbl"><?php echo htmlspecialchars(t('insx_areas_rooms')); ?></div>
         </div>
         <div class="cover-box">
-            <div class="cover-box-val"><?php echo number_format($gesamtwert, 0, ',', '.'); ?> €</div>
+            <div class="cover-box-val"><?php echo vsBetrag($gesamtwert, 0); ?></div>
             <div class="cover-box-lbl"><?php echo htmlspecialchars(t('insx_total_purchase')); ?></div>
         </div>
         <?php if ($hat_aktuelle_werte): ?>
         <div class="cover-box" style="border: 2px solid #1a7a3c;">
-            <div class="cover-box-val" style="color: #1a7a3c;"><?php echo number_format($gesamtwert_aktuell, 0, ',', '.'); ?> €</div>
+            <div class="cover-box-val" style="color: #1a7a3c;"><?php echo vsBetrag($gesamtwert_aktuell, 0); ?></div>
             <div class="cover-box-lbl"><?php echo htmlspecialchars(t('insx_total_current')); ?></div>
         </div>
         <?php endif; ?>
@@ -284,7 +284,7 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
 
     <div class="cover-meta">
         <table>
-            <tr><td><?php echo htmlspecialchars(t('insx_created_on')); ?></td><td><?php echo date('d.m.Y H:i'); ?></td></tr>
+            <tr><td><?php echo htmlspecialchars(t('insx_created_on')); ?></td><td><?php echo vsDatum(time(), true); ?></td></tr>
             <tr><td><?php echo htmlspecialchars(t('insx_created_by')); ?></td><td><?php echo htmlspecialchars($_SESSION['username']); ?></td></tr>
             <tr><td><?php echo htmlspecialchars(t('insx_note_newvalue_lbl')); ?></td><td><?php echo htmlspecialchars(t('insx_note_newvalue')); ?></td></tr>
             <tr><td><?php echo htmlspecialchars(t('insx_note_serial_lbl')); ?></td><td><?php echo htmlspecialchars(t('insx_note_serial')); ?></td></tr>
@@ -316,12 +316,12 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
         <tr>
             <td><?php echo ($vkatIcons[$vkat] ?? '📦') . ' ' . $vkatLabel($vkat); ?></td>
             <td><?php echo htmlspecialchars(count($byVersKat[$vkat]) === 1 ? t('hox_one_item') : str_replace('%s', count($byVersKat[$vkat]), t('insx_n_items'))); ?></td>
-            <td><?php echo number_format($vkatWert, 2, ',', '.'); ?> €</td>
+            <td><?php echo vsBetrag($vkatWert, 2); ?></td>
         </tr>
         <?php endforeach; ?>
         <tr class="toc-total">
             <td colspan="2"><?php echo htmlspecialchars(t('insx_total')); ?></td>
-            <td><?php echo number_format($gesamtwert, 2, ',', '.'); ?> €</td>
+            <td><?php echo vsBetrag($gesamtwert, 2); ?></td>
         </tr>
     </table>
 </div>
@@ -343,7 +343,7 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
 <div class="section">
     <div class="section-header">
         <span><?php echo ($vkatIcons[$vkat] ?? '📦') . ' ' . $vkatLabel($vkat); ?></span>
-        <span class="section-badge"><?php echo htmlspecialchars(count($items) === 1 ? t('hox_one_item') : str_replace('%s', count($items), t('insx_n_items'))); ?> · <?php echo number_format($vkatWert, 2, ',', '.'); ?> €</span>
+        <span class="section-badge"><?php echo htmlspecialchars(count($items) === 1 ? t('hox_one_item') : str_replace('%s', count($items), t('insx_n_items'))); ?> · <?php echo vsBetrag($vkatWert, 2); ?></span>
     </div>
 
     <?php foreach ($subByLoc as $ort => $ortItems): ?>
@@ -405,10 +405,10 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
                 <?php endif; ?>
                 <td class="cm"><?php echo htmlspecialchars($marke ?: '–'); ?></td>
                 <td class="cd"><?php echo $item['kaufdatum'] ? date('m/Y', strtotime($item['kaufdatum'])) : '–'; ?></td>
-                <td class="cp"><span class="price"><?php echo number_format($item['preis'], 2, ',', '.'); ?> €</span></td>
+                <td class="cp"><span class="price"><?php echo vsBetrag($item['preis'], 2); ?></span></td>
                 <td class="cnw\">
                     <?php if (vsHatZeitwert($item)): ?>
-                        <span class="price"><?php echo number_format($item['aktueller_wert'], 2, ',', '.'); ?> €</span>
+                        <span class="price"><?php echo vsBetrag($item['aktueller_wert'], 2); ?></span>
                         <?php if (!empty($item['aktueller_wert_datum'])): ?>
                             <br><span style="font-size:7pt; color:#999;"><?php echo date('m/Y', strtotime($item['aktueller_wert_datum'])); ?></span>
                         <?php endif; ?>
@@ -453,7 +453,7 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
     <?php endforeach; ?>
 
     <div class="section-total">
-        <?php echo str_replace('%s', $vkatLabel($vkat), t('insx_sum_of')); ?> <strong><?php echo number_format($vkatWert, 2, ',', '.'); ?> €</strong>
+        <?php echo str_replace('%s', $vkatLabel($vkat), t('insx_sum_of')); ?> <strong><?php echo vsBetrag($vkatWert, 2); ?></strong>
     </div>
 </div>
 <?php endforeach; ?>
@@ -468,17 +468,17 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
         ?>
         <tr>
             <td><?php echo ($vkatIcons[$vkat] ?? '') . ' ' . $vkatLabel($vkat); ?></td>
-            <td><?php echo number_format($vw, 2, ',', '.'); ?> €</td>
+            <td><?php echo vsBetrag($vw, 2); ?></td>
         </tr>
         <?php endforeach; ?>
         <tr class="grand">
             <td><?php echo htmlspecialchars(t('insx_grand_purchase')); ?></td>
-            <td><?php echo number_format($gesamtwert, 2, ',', '.'); ?> €</td>
+            <td><?php echo vsBetrag($gesamtwert, 2); ?></td>
         </tr>
         <?php if ($hat_aktuelle_werte): ?>
         <tr class="grand" style="color: #1a7a3c;">
             <td><?php echo htmlspecialchars(t('insx_grand_current')); ?></td>
-            <td><?php echo number_format($gesamtwert_aktuell, 2, ',', '.'); ?> €</td>
+            <td><?php echo vsBetrag($gesamtwert_aktuell, 2); ?></td>
         </tr>
         <?php endif; ?>
         <tr class="grand">
@@ -501,7 +501,7 @@ table.inv tbody tr:nth-child(even) td { background: #fafbfc; }
 </div>
 
 <div class="doc-footer">
-    ValuSafe &nbsp;·&nbsp; <?php echo htmlspecialchars(t('insx_confidential')); ?> &nbsp;·&nbsp; <?php echo date('d.m.Y H:i'); ?>
+    ValuSafe &nbsp;·&nbsp; <?php echo htmlspecialchars(t('insx_confidential')); ?> &nbsp;·&nbsp; <?php echo vsDatum(time(), true); ?>
 </div>
 
 </body>

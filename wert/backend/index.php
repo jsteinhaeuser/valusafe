@@ -12,7 +12,8 @@
 require_once 'config.php';
 requireBackendAccess();
 
-$pageTitle = 'Dashboard';
+// Bis 4.9.9 fest 'Dashboard' - verwechselbar mit dashboard.php; jetzt wie in der Seitenleiste
+$pageTitle = t('nav_admin');
 
 // Statistiken laden
 $stats = getSystemStats();
@@ -237,7 +238,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value"><?php echo number_format($stats['total_value'], 0, ',', '.'); ?> €</div>
+                    <div class="widget-value"><?php echo vsBetrag($stats['total_value'], 0); ?></div>
                     <div class="widget-label"><i class="ti ti-currency-euro"></i> <?php echo t('dash_total_value'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-currency-euro"></i></div>
@@ -326,7 +327,7 @@ include 'layout/header_next_page.php';
                                     <div class="upload-name"><?php echo htmlspecialchars($item['name']); ?></div>
                                     <div class="upload-meta">
                                         <span class="badge badge-sm"><?php echo htmlspecialchars($item['kategorie_name'] ?? 'Ohne'); ?></span>
-                                        <span class="upload-price"><?php echo number_format($item['preis'], 2, ',', '.'); ?> €</span>
+                                        <span class="upload-price"><?php echo vsBetrag($item['preis'], 2); ?></span>
                                     </div>
                                     <div class="upload-date"><?php echo timeAgo($item['erstellt_am']); ?></div>
                                 </div>
@@ -377,7 +378,7 @@ include 'layout/header_next_page.php';
                                 </div>
                             </div>
                             <div class="top-price">
-                                <?php echo number_format($item['preis'], 0, ',', '.'); ?> €
+                                <?php echo vsBetrag($item['preis'], 0); ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -505,7 +506,7 @@ include 'layout/header_next_page.php';
                                 <div class="quick-access-name"><?php echo htmlspecialchars($category['name']); ?></div>
                                 <div class="quick-access-meta">
                                     <?php echo htmlspecialchars(sprintf(t('bi_n_items'), (int)$category['count']), ENT_QUOTES, 'UTF-8'); ?> ·
-                                    <?php echo number_format($category['total_value'], 0, ',', '.'); ?> €
+                                    <?php echo vsBetrag($category['total_value'], 0); ?>
                                 </div>
                             </div>
                             <div class="quick-access-arrow">→</div>
@@ -637,7 +638,7 @@ include 'layout/header_next_page.php';
                             <?php echo htmlspecialchars($act['bezeichnung'] ?? $act['tabelle'] ?? '—'); ?>
                         </td>
                         <td style="white-space:nowrap; color:var(--vs-text-muted); font-size:var(--vs-text-xs);"
-                            title="<?php echo date('d.m.Y H:i:s', strtotime($act['zeitstempel'])); ?>">
+                            title="<?php echo vsDatum($act['zeitstempel'], true, true); ?>">
                             <?php echo timeAgo($act['zeitstempel']); ?>
                         </td>
                     </tr>
@@ -1191,11 +1192,11 @@ include 'layout/header_next_page.php';
 if (!function_exists('formatFileSize')) {
     function formatFileSize($bytes) {
         if ($bytes >= 1073741824) {
-            return number_format($bytes / 1073741824, 2, ',', '.') . ' GB';
+            return vsZahl($bytes / 1073741824, 2) . ' GB';
         } elseif ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2, ',', '.') . ' MB';
+            return vsZahl($bytes / 1048576, 2) . ' MB';
         } elseif ($bytes >= 1024) {
-            return number_format($bytes / 1024, 2, ',', '.') . ' KB';
+            return vsZahl($bytes / 1024, 2) . ' KB';
         } else {
             return $bytes . ' Bytes';
         }

@@ -152,7 +152,7 @@ include 'layout/header_next_page.php';
             </div>
             <div class="widget-footer">
                 <div style="font-size: 12px; color: var(--vs-text-muted);">
-                    <?php echo number_format($stats['kategorien_items'], 0, ',', '.'); ?> <?php echo t('stats_items'); ?>
+                    <?php echo vsZahl($stats['kategorien_items'], 0); ?> <?php echo t('stats_items'); ?>
                 </div>
             </div>
         </div>
@@ -167,7 +167,7 @@ include 'layout/header_next_page.php';
             </div>
             <div class="widget-footer">
                 <div style="font-size: 12px; color: var(--vs-text-muted);">
-                    <?php echo number_format($stats['orte_items'], 0, ',', '.'); ?> <?php echo t('stats_items'); ?>
+                    <?php echo vsZahl($stats['orte_items'], 0); ?> <?php echo t('stats_items'); ?>
                 </div>
             </div>
         </div>
@@ -236,7 +236,7 @@ include 'layout/header_next_page.php';
                             </td>
                             <td>
                                 <span class="badge badge-info" style="font-size: 14px; padding: 6px 14px;">
-                                    <?php echo number_format($kat['anzahl'], 0, ',', '.'); ?> <?php echo t((int)$kat['anzahl'] === 1 ? 'stats_piece' : 'stats_pieces'); ?>
+                                    <?php echo vsZahl($kat['anzahl'], 0); ?> <?php echo t((int)$kat['anzahl'] === 1 ? 'stats_piece' : 'stats_pieces'); ?>
                                 </span>
                             </td>
                             <td>
@@ -289,7 +289,7 @@ include 'layout/header_next_page.php';
                             </td>
                             <td>
                                 <span class="badge badge-info" style="font-size: 14px; padding: 6px 14px;">
-                                    <?php echo number_format($ort['anzahl'], 0, ',', '.'); ?> <?php echo t((int)$ort['anzahl'] === 1 ? 'stats_piece' : 'stats_pieces'); ?>
+                                    <?php echo vsZahl($ort['anzahl'], 0); ?> <?php echo t((int)$ort['anzahl'] === 1 ? 'stats_piece' : 'stats_pieces'); ?>
                                 </span>
                             </td>
                             <td>
@@ -468,7 +468,7 @@ include 'layout/header_next_page.php';
                     callbacks: {
                         label: function(ctx) {
                             const val = ctx.parsed.y;
-                            return ' ' + val.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+                            return ' ' + new Intl.NumberFormat('<?php echo vsJsLocale(); ?>', {style:'currency', currency:'EUR'}).format(val);
                         }
                     }
                 }
@@ -482,7 +482,7 @@ include 'layout/header_next_page.php';
                     beginAtZero: false,
                     ticks: {
                         callback: function(val) {
-                            return val.toLocaleString('de-DE', {minimumFractionDigits: 0, maximumFractionDigits: 0}) + ' €';
+                            return new Intl.NumberFormat('<?php echo vsJsLocale(); ?>', {style:'currency', currency:'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0}).format(val);
                         }
                     }
                 }
@@ -521,7 +521,7 @@ include 'layout/header_next_page.php';
                             const val = ctx.parsed;
                             const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
                             const pct = ((val / total) * 100).toFixed(1);
-                            return ' ' + val.toLocaleString('de-DE', {minimumFractionDigits: 2}) + ' € (' + pct + '%)';
+                            return ' ' + new Intl.NumberFormat('<?php echo vsJsLocale(); ?>', {style:'currency', currency:'EUR'}).format(val) + ' (' + pct + '%)';
                         }
                     }
                 }

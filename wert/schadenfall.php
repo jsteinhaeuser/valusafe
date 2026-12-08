@@ -290,7 +290,7 @@ include __DIR__ . '/header_next_page.php';
             <tbody>
             <?php foreach ($faelle as $f): ?>
                 <tr>
-                    <td><a href="schadenfall.php?id=<?php echo (int)$f['id']; ?>"><?php echo $f['datum'] ? $e(date('d.m.Y', strtotime($f['datum']))) : '–'; ?></a></td>
+                    <td><a href="schadenfall.php?id=<?php echo (int)$f['id']; ?>"><?php echo $f['datum'] ? $e(vsDatum($f['datum'])) : '–'; ?></a></td>
                     <td><?php echo $e(t('claims_art_' . $f['art'])); ?><?php echo $f['aktenzeichen'] ? ' · ' . $e($f['aktenzeichen']) : ''; ?></td>
                     <td><?php echo $e($f['versicherung_name'] ?? '–'); ?></td>
                     <td class="zahl"><?php echo (int)$f['anzahl']; ?></td>
@@ -414,7 +414,7 @@ include __DIR__ . '/header_next_page.php';
     <div class="box">
         <h2 style="font-size:1.15rem; margin:0 0 8px;">
             <?php echo $e(t('claims_art_' . $fall['art'])); ?>
-            <?php echo $fall['datum'] ? ' · ' . $e(date('d.m.Y', strtotime($fall['datum']))) : ''; ?>
+            <?php echo $fall['datum'] ? ' · ' . $e(vsDatum($fall['datum'])) : ''; ?>
         </h2>
         <p class="hinweis" style="margin:0 0 12px;">
             <?php echo $e(t('claims_file_number')); ?>: <?php echo $e($fall['aktenzeichen'] ?: '–'); ?> ·

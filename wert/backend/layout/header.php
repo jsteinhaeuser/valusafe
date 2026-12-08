@@ -149,7 +149,7 @@ if (file_exists($_updateCheckFile)) {
                     🆕 <strong>ValuSafe wurde auf Version <?php echo htmlspecialchars($notice['remote']); ?> aktualisiert.</strong>
                     <?php if ($notice['datum']): ?>
                         <span style="font-weight:400; color:#3b82f6; margin-left:6px;">
-                            (<?php echo htmlspecialchars(date('d.m.Y', strtotime($notice['datum']))); ?>)
+                            (<?php echo htmlspecialchars(vsDatum($notice['datum'])); ?>)
                         </span>
                     <?php endif; ?>
                 <?php else: ?>

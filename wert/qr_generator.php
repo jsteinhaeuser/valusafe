@@ -558,7 +558,7 @@ include 'header_next_page.php';
         <?php endif; ?>
 
         <label for="qr_bogen" style="font-size:14px; font-weight:500; margin:0; white-space:nowrap;"><?php echo $h(vsUebersetzt('qr_output', 'Ausgabe')); ?>:</label>
-        <select id="qr_bogen" name="bogen" class="form-control" style="max-width:300px; margin:0;">
+        <select id="qr_bogen" name="bogen" class="form-control" style="width:auto; max-width:100%; margin:0;">
             <option value=""><?php echo $h(vsUebersetzt('qr_output_screen', 'Bildschirm-Raster')); ?></option>
             <?php foreach (vsEtikettFormate() as $schluessel => $f): ?>
                 <option value="<?php echo $h($schluessel); ?>" <?php echo $bogenKey === $schluessel ? 'selected' : ''; ?>>

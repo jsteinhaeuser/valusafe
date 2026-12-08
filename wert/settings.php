@@ -882,7 +882,7 @@ h3.settings-subtitle, h4.settings-subtitle { margin: 0 0 8px; }
                 <div class="stat-mini-label"><?php echo t('stats_categories'); ?></div>
             </div>
             <div class="stat-mini">
-                <div class="stat-mini-value" style="font-size:16px;"><?php echo number_format((float)$stats['gesamtwert'], 0, ',', '.'); ?> €</div>
+                <div class="stat-mini-value" style="font-size:16px;"><?php echo vsBetrag($stats['gesamtwert'], 0); ?></div>
                 <div class="stat-mini-label"><?php echo t('stats_total_value'); ?></div>
             </div>
         </div>

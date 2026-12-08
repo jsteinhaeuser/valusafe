@@ -113,7 +113,7 @@ function deckungsHinweis(array $v, bool $druck = false): string
         $zeilen[] = t('ins_cov_no_sum');
     } elseif ($befund !== null) {
         $schluessel = ['unter' => 'ins_cov_under', 'knapp' => 'ins_cov_tight', 'gedeckt' => 'ins_cov_ok'];
-        $text = sprintf(t($schluessel[$stufe]), number_format($befund['prozent'], 1, ',', '.'));
+        $text = sprintf(t($schluessel[$stufe]), vsZahl($befund['prozent'], 1));
         if ($befund['luecke'] > 0) {
             $text .= ' · ' . sprintf(t('ins_cov_gap'), formatPrice($befund['luecke']));
         }
@@ -142,7 +142,7 @@ function deckungsHinweis(array $v, bool $druck = false): string
 
 $pageTitle = t('insurance_overview');
 $_pageTitle = $pageTitle;   // fuer header_next_page.php (Titel und Kopfzeile, 4.9.5)
-$exportDatum = date('d.m.Y');
+$exportDatum = vsDatum(time());
 
 if (!$printMode) {
     $vsEigenesMain = true; // eigenes <main> weiter unten (Sprunglink, 4.4)
@@ -224,9 +224,9 @@ foreach ($versicherungen as $v):
             <div class="meta2">
                 <?php if ($v['anbieter']): ?><?php echo t('ins_provider'); ?>: <?php echo htmlspecialchars($v['anbieter']); ?><?php endif; ?>
                 <?php if ($v['vertragsnummer']): ?> · <?php echo t('ins_contract_no'); ?> <?php echo htmlspecialchars($v['vertragsnummer']); ?><?php endif; ?>
-                <?php if ($v['praemie']): ?> · <?php echo t('ins_premium'); ?>: <?php echo sprintf(t('ins_per_year'), number_format($v['praemie'], 2, ',', '.') . ' €'); ?><?php endif; ?>
-                <?php if ($v['vertragsbeginn']): ?> · <?php echo t('ins_start'); ?>: <?php echo date('d.m.Y', strtotime($v['vertragsbeginn'])); ?><?php endif; ?>
-                <?php if ($v['laufzeit_bis']): ?> · <?php echo t('ins_until'); ?>: <?php echo date('d.m.Y', strtotime($v['laufzeit_bis'])); ?><?php endif; ?>
+                <?php if ($v['praemie']): ?> · <?php echo t('ins_premium'); ?>: <?php echo sprintf(t('ins_per_year'), vsBetrag($v['praemie'], 2)); ?><?php endif; ?>
+                <?php if ($v['vertragsbeginn']): ?> · <?php echo t('ins_start'); ?>: <?php echo vsDatum($v['vertragsbeginn']); ?><?php endif; ?>
+                <?php if ($v['laufzeit_bis']): ?> · <?php echo t('ins_until'); ?>: <?php echo vsDatum($v['laufzeit_bis']); ?><?php endif; ?>
             </div>
         </div>
 
@@ -235,8 +235,8 @@ foreach ($versicherungen as $v):
         <?php
         // Vertragsdaten
         $vertragsDetails = [];
-        if ($v['versicherungssumme']) $vertragsDetails[] = [t('ins_sum'), number_format($v['versicherungssumme'], 2, ',', '.') . ' €'];
-        if ($v['selbstbeteiligung'])  $vertragsDetails[] = [t('ins_deductible'),  number_format($v['selbstbeteiligung'],  2, ',', '.') . ' €'];
+        if ($v['versicherungssumme']) $vertragsDetails[] = [t('ins_sum'), vsBetrag($v['versicherungssumme'], 2)];
+        if ($v['selbstbeteiligung'])  $vertragsDetails[] = [t('ins_deductible'),  vsBetrag($v['selbstbeteiligung'], 2)];
         if ($v['zahlungsweise'])      $vertragsDetails[] = [t('ins_payment_mode'),      t('ins_pay_' . $v['zahlungsweise'])];
         if ($v['kuendigungsfrist'])   $vertragsDetails[] = [t('ins_notice_period'),    htmlspecialchars($v['kuendigungsfrist'])];
         if (!empty($vertragsDetails)):
@@ -257,7 +257,7 @@ foreach ($versicherungen as $v):
         $adr = trim(($v['adresse'] ?? '') . ($v['plz'] || $v['wohnort'] ? ', ' . trim(($v['plz'] ?? '') . ' ' . ($v['wohnort'] ?? '')) : ''));
         if ($adr)                 $objektDetails[] = [t('ins_address'),      htmlspecialchars(trim($adr, ', '))];
         if ($v['gebaeudeart'])    $objektDetails[] = [t('ins_building_type'),   htmlspecialchars(t('ins_bt_' . $v['gebaeudeart']))];
-        if ($v['wohnflaeche_qm']) $objektDetails[] = [t('ins_living_area'),   number_format($v['wohnflaeche_qm'], 1, ',', '.') . ' m²'];
+        if ($v['wohnflaeche_qm']) $objektDetails[] = [t('ins_living_area'),   vsZahl($v['wohnflaeche_qm'], 1) . ' m²'];
         if ($v['anzahl_zimmer'])  $objektDetails[] = [t('ins_rooms'),       $v['anzahl_zimmer']];
         if ($v['etage'] !== null && $v['etage'] !== '') $objektDetails[] = [t('ins_floor'), $v['etage'] == 0 ? t('ins_ground_floor') : sprintf(t('ins_floor_nth'), $v['etage'])];
         $objektDetails[]          =                  [t('ins_cellar'), !empty($v['keller']) ? t('ins_yes') : t('ins_no')];
@@ -308,12 +308,12 @@ foreach ($versicherungen as $v):
                         <td><?php echo htmlspecialchars($item['name']); ?></td>
                         <td><?php echo htmlspecialchars($item['kategorie'] ?? '—'); ?></td>
                         <td><?php echo htmlspecialchars($item['ort'] ?? '—'); ?></td>
-                        <td style="text-align:right;"><?php echo number_format(vsZeitwert($item), 2, ',', '.'); ?></td>
+                        <td style="text-align:right;"><?php echo vsZahl(vsZeitwert($item), 2); ?></td>
                     </tr>
                     <?php endforeach; ?>
                     <tr class="summe">
                         <td colspan="4" style="text-align:right;"><?php echo t('col_gesamtwert'); ?></td>
-                        <td style="text-align:right;"><?php echo number_format($v['gesamtwert'], 2, ',', '.'); ?> €</td>
+                        <td style="text-align:right;"><?php echo vsBetrag($v['gesamtwert'], 2); ?></td>
                     </tr>
                 </tbody>
             </table>
@@ -337,7 +337,7 @@ foreach ($versicherungen as $v):
                     <?php if ($v['laufzeit_bis']): ?>
                         <?php $abgelaufen = strtotime($v['laufzeit_bis']) < time(); ?>
                         <span style="color:<?php echo $abgelaufen ? 'var(--vs-danger)' : 'inherit'; ?>">
-                            <?php echo t('ins_until'); ?>: <?php echo date('d.m.Y', strtotime($v['laufzeit_bis'])); ?>
+                            <?php echo t('ins_until'); ?>: <?php echo vsDatum($v['laufzeit_bis']); ?>
                             <?php if ($abgelaufen): ?>⚠️ <?php echo t('ins_expired'); ?><?php endif; ?>
                         </span>
                     <?php endif; ?>
@@ -355,7 +355,7 @@ foreach ($versicherungen as $v):
                 <?php if ($v['adresse'] || $v['wohnflaeche_qm']): ?>
                 <p style="margin:4px 0 0; font-size:12px; color:#888;">
                     <?php if ($v['adresse']): ?>📍 <?php echo htmlspecialchars($v['adresse']); ?><?php if ($v['plz'] || $v['wohnort']): ?>, <?php echo trim($v['plz'] . ' ' . $v['wohnort']); ?><?php endif; ?><?php endif; ?>
-                    <?php if ($v['wohnflaeche_qm']): ?> · <?php echo number_format($v['wohnflaeche_qm'], 1, ',', '.'); ?> m²<?php endif; ?>
+                    <?php if ($v['wohnflaeche_qm']): ?> · <?php echo vsZahl($v['wohnflaeche_qm'], 1); ?> m²<?php endif; ?>
                     <?php if ($v['anzahl_zimmer']): ?> · <?php echo $v['anzahl_zimmer']; ?> <?php echo t('ins_rooms'); ?><?php endif; ?>
                 </p>
                 <?php endif; ?>
@@ -404,7 +404,7 @@ foreach ($versicherungen as $v):
 <?php if ($printMode): ?>
     <?php if (count($versicherungen) > 1): ?>
     <div class="gesamt">
-        <strong><?php echo t('ins_total_all'); ?>: <?php echo number_format($gesamtAllerWert, 2, ',', '.'); ?> €</strong>
+        <strong><?php echo t('ins_total_all'); ?>: <?php echo vsBetrag($gesamtAllerWert, 2); ?></strong>
     </div>
     <?php endif; ?>
     <p style="margin-top:30px; font-size:10px; color:#aaa; border-top:1px solid #eee; padding-top:8px;">

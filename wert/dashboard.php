@@ -485,7 +485,7 @@ include 'header_next_page.php';
 
         <div class="stat-card">
             <div class="stat-icon"><i class="ti ti-package" aria-hidden="true"></i></div>
-            <div class="stat-value" data-count="<?php echo $stats['total_items']; ?>" data-type="integer"><?php echo number_format($stats['total_items'], 0, ',', '.'); ?></div>
+            <div class="stat-value" data-count="<?php echo $stats['total_items']; ?>" data-type="integer"><?php echo vsZahl($stats['total_items'], 0); ?></div>
             <div class="stat-label"><?php echo t('dashboard_total_items'); ?></div>
             <div class="stat-sublabel"><?php echo t('dashboard_total_items_desc'); ?></div>
         </div>
@@ -592,7 +592,7 @@ include 'header_next_page.php';
                             <div class="item-price">
                                 <?php echo formatPriceLocalized(vsZeitwert($item)); ?>
                                 <?php if (vsHatZeitwert($item)): ?>
-                                    <div style="font-size:11px; color:#999; font-weight:400;">EK: <?php echo formatPriceLocalized($item["preis"]); ?></div>
+                                    <div style="font-size:11px; color:var(--vs-wcag-grey,#595959); font-weight:400;"><?php echo htmlspecialchars(t('claims_purchase_price')); ?>: <?php echo formatPriceLocalized($item["preis"]); ?></div>
                                 <?php endif; ?>
                             </div>
                         </li>

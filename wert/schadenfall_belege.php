@@ -103,7 +103,7 @@ if ($inhalt['bytes'] > VS_ZIP_MAX_BYTES) {
 $lang   = preg_match('/^[a-z]{2}$/', $_SESSION['lang'] ?? '') ? $_SESSION['lang'] : 'de';
 $preis  = fn($p) => function_exists('formatPriceLocalized') ? formatPriceLocalized((float)$p) : number_format((float)$p, 2, ',', '.') . ' €';
 $zahl   = fn($p) => number_format((float)$p, 2, $lang === 'en' ? '.' : ',', '');
-$datum  = fn($d) => $d ? date('d.m.Y', strtotime($d)) : '–';
+$datum  = fn($d) => $d ? vsDatum($d) : '–';
 
 $txt  = t('claims_zip_title') . "\r\n" . str_repeat('=', 60) . "\r\n\r\n";
 $txt .= t('claims_kind') . ': ' . t('claims_art_' . $fall['art']) . "\r\n";
@@ -139,7 +139,7 @@ foreach ($gegenstaende as $i => $g) {
 $txt .= t('claims_sum_purchase') . ': ' . $preis($sumPreis) . "\r\n";
 $txt .= t('claims_sum_current') . ': ' . $preis($sumZeit) . "\r\n";
 if (!$mitBelegen) $txt .= "\r\n" . t('claims_zip_no_docs') . "\r\n";
-$txt .= "\r\n" . sprintf(t('claims_created_with'), date('d.m.Y H:i')) . "\r\n";
+$txt .= "\r\n" . sprintf(t('claims_created_with'), vsDatum(time(), true)) . "\r\n";
 $csvZeilen[] = ['', t('claims_total'), '', '', '', $zahl($sumPreis), $zahl($sumZeit), '', '', ''];
 
 // ── ZIP bauen ───────────────────────────────────────────────────────────────

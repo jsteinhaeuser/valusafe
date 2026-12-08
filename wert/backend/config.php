@@ -212,13 +212,13 @@ function formatFileSize($bytes) {
 
 if (!function_exists('formatPrice')) {
 function formatPrice($price, $decimals = 2) {
-    return number_format($price, $decimals, ',', '.') . ' €';
+    return vsBetrag($price, $decimals);
 }
 }
 
 if (!function_exists('formatNumber')) {
 function formatNumber($number, $decimals = 0) {
-    return number_format($number, $decimals, ',', '.');
+    return vsZahl($number, $decimals);
 }
 }
 
@@ -272,7 +272,7 @@ function timeAgo($datetime) {
     if ($diff < 604800)  return floor($diff / 86400) . ' ' . (t('time_days')  ?: 'd');
     if ($diff < 2592000) return floor($diff / 604800). ' ' . (t('time_weeks') ?: 'w');
     
-    return date('d.m.Y', $timestamp);
+    return vsDatum($timestamp);
 }
 }
 

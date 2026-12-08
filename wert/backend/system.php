@@ -300,8 +300,8 @@ include 'layout/header_next_page.php';
                     <td><?php echo htmlspecialchars(t('sysi_file_state')); ?></td>
                     <td>
                         <?php if ($fp['ziel_da']): ?>
-                            <?php echo number_format($fp['ziel_groesse'], 0, ',', '.'); ?> Bytes,
-                            <?php echo htmlspecialchars(t('sysi_last_change')); ?> <?php echo date('d.m.Y H:i', $fp['ziel_datum']); ?>
+                            <?php echo vsZahl($fp['ziel_groesse'], 0); ?> Bytes,
+                            <?php echo htmlspecialchars(t('sysi_last_change')); ?> <?php echo vsDatum($fp['ziel_datum'], true); ?>
                         <?php else: ?>
                             <span style="color: var(--vs-text-muted);"><?php echo htmlspecialchars(t('sysi_not_created')); ?></span>
                         <?php endif; ?>
@@ -416,7 +416,7 @@ include 'layout/header_next_page.php';
                 </div>
                 <div class="widget-footer">
                     <div style="font-size: 12px; color: var(--vs-text-muted);">
-                        <?php echo number_format($uploadCount, 0, ',', '.'); ?> <?php echo htmlspecialchars(t('sysi_files')); ?>
+                        <?php echo vsZahl($uploadCount, 0); ?> <?php echo htmlspecialchars(t('sysi_files')); ?>
                     </div>
                 </div>
             </div>
@@ -433,7 +433,7 @@ include 'layout/header_next_page.php';
                 </div>
                 <div class="widget-footer">
                     <div style="font-size: 12px; color: var(--vs-text-muted);">
-                        <?php echo number_format($docsCount, 0, ',', '.'); ?> <?php echo htmlspecialchars(t('sysi_files')); ?>
+                        <?php echo vsZahl($docsCount, 0); ?> <?php echo htmlspecialchars(t('sysi_files')); ?>
                     </div>
                 </div>
             </div>
@@ -459,7 +459,7 @@ include 'layout/header_next_page.php';
                 <div class="widget-header">
                     <div>
                         <div class="widget-value" style="font-size: 28px; color: var(--vs-text-muted);">
-                            <?php echo number_format($uploadCount + $docsCount, 0, ',', '.'); ?>
+                            <?php echo vsZahl($uploadCount + $docsCount, 0); ?>
                         </div>
                         <div class="widget-label"><i class="ti ti-folder"></i> <?php echo htmlspecialchars(t('sysi_files')); ?></div>
                     </div>
@@ -516,7 +516,7 @@ include 'layout/header_next_page.php';
                     <td><strong><?php echo htmlspecialchars(t('sysi_srv_time')); ?></strong></td>
                     <td>
                         <code style="background: var(--vs-surface-2); padding: 4px 8px; border-radius: 4px;">
-                            <?php echo date('d.m.Y H:i:s'); ?>
+                            <?php echo vsDatum(time(), true, true); ?>
                         </code>
                     </td>
                 </tr>

@@ -37,7 +37,7 @@ $adresse    = trim($_POST['adresse']    ?? '');
 $lage       = trim($_POST['lage']       ?? '');
 $mieter     = trim($_POST['mieter']     ?? '');
 $vermieter  = trim($_POST['vermieter']  ?? '');
-$datum      = trim($_POST['datum']      ?? date('d.m.Y'));
+$datum      = trim($_POST['datum']      ?? vsDatum(time()));
 $typ        = trim($_POST['typ']        ?? 'Übergabe');
 $schlussel  = trim($_POST['schlussel']  ?? '');
 $strom      = trim($_POST['strom']      ?? '');
@@ -199,7 +199,7 @@ body { font-family: Arial, sans-serif; font-size: 10pt; color: #1a1a1a; backgrou
 <div class="cover page-break">
     <div class="cover-header">
         <div class="cover-logo"><span>📦</span> ValuSafe</div>
-        <div style="font-size:9pt; color:#666;"><?php echo htmlspecialchars(t('hox_created')); ?> <?php echo date('d.m.Y H:i'); ?></div>
+        <div style="font-size:9pt; color:#666;"><?php echo htmlspecialchars(t('hox_created')); ?> <?php echo vsDatum(time(), true); ?></div>
     </div>
 
     <div class="cover-typ">📋 <?php echo htmlspecialchars(t('hox_title')); ?> — <?php echo htmlspecialchars($hoTypLabel($typ)); ?></div>
@@ -368,7 +368,7 @@ body { font-family: Arial, sans-serif; font-size: 10pt; color: #1a1a1a; backgrou
 </div>
 
 <div class="doc-footer">
-    <?php echo htmlspecialchars(str_replace('%s', 'ValuSafe', t('hox_created_with'))); ?> · <?php echo date('d.m.Y H:i'); ?> · <?php echo htmlspecialchars($_SESSION['username']); ?>
+    <?php echo htmlspecialchars(str_replace('%s', 'ValuSafe', t('hox_created_with'))); ?> · <?php echo vsDatum(time(), true); ?> · <?php echo htmlspecialchars($_SESSION['username']); ?>
 </div>
 
 </body>

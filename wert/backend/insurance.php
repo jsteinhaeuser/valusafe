@@ -299,7 +299,7 @@ include 'layout/header_next_page.php';
                             <td>
                                 <?php if (!empty($v['laufzeit_bis'])): ?>
                                     <span style="color:<?php echo $abgelaufen ? 'var(--vs-danger)' : ($bald ? 'var(--vs-warning)' : 'inherit'); ?>; font-weight:<?php echo ($abgelaufen || $bald) ? 'bold' : 'normal'; ?>">
-                                        <?php echo date('d.m.Y', strtotime($v['laufzeit_bis'])); ?>
+                                        <?php echo vsDatum($v['laufzeit_bis']); ?>
                                         <?php if ($abgelaufen): ?> <i class="ti ti-alert-triangle" style="color:var(--vs-warning);"></i><?php elseif ($bald): ?> ⏰<?php endif; ?>
                                     </span>
                                 <?php else: ?>—<?php endif; ?>

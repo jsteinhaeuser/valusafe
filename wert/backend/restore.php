@@ -367,7 +367,7 @@ include 'layout/header_next_page.php';
                     <?php endif; ?>
                 </td>
                 <td><?php echo formatBytes($b['size']); ?></td>
-                <td><?php echo date('d.m.Y H:i', $b['modified']); ?></td>
+                <td><?php echo vsDatum($b['modified'], true); ?></td>
                 <td style="color:var(--vs-text-muted); font-size:13px;">
                     <?php if ($b['age_days'] === 0): ?>
                         <span style="color:var(--vs-success);"><?php echo htmlspecialchars(t('rs_today'), ENT_QUOTES, 'UTF-8'); ?></span>

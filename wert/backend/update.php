@@ -345,7 +345,7 @@ include 'layout/header_next_page.php';
     <?php elseif ($neuer): ?>
         <p class="update-version" role="status"><i class="ti ti-sparkles" aria-hidden="true"></i>
            <?php echo esc(t('upd_available')); ?> <strong><?php echo esc($info['version']); ?></strong>
-           <?php if (!empty($info['datum'])) echo '(' . esc(date('d.m.Y', strtotime($info['datum']))) . ')'; ?></p>
+           <?php if (!empty($info['datum'])) echo '(' . esc(vsDatum($info['datum'])) . ')'; ?></p>
         <?php if (!empty($info['changelog'])): ?>
         <p><a href="<?php echo esc($info['changelog']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc(t('upd_whats_new')); ?></a></p>
         <?php endif; ?>
@@ -354,7 +354,7 @@ include 'layout/header_next_page.php';
     <?php endif; ?>
     <?php if ($stand !== null): ?>
     <p style="font-size:13px;">
-        <?php echo esc(sprintf(t('upd_last_check'), date('d.m.Y H:i', $stand['geprueft']))); ?>
+        <?php echo esc(sprintf(t('upd_last_check'), vsDatum($stand['geprueft'], true))); ?>
         <?php if (!empty($stand['fehler'])): ?><br><span style="color:var(--vs-danger);"><?php echo esc(vsUpdMeldung((string)$stand['fehler'])); ?></span><?php endif; ?>
     </p>
     <?php if ($geradeGeprueft && empty($stand['fehler'])): ?>

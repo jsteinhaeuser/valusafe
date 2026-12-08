@@ -167,7 +167,7 @@ header('Expires: 0');
     <h1>📦 <?php echo t('html_export_title'); ?></h1>
     
     <div class="info">
-        <p><strong><?php echo t('export_date'); ?>:</strong> <?php echo date('d.m.Y H:i:s'); ?></p>
+        <p><strong><?php echo t('export_date'); ?>:</strong> <?php echo vsDatum(time(), true, true); ?></p>
         <p><strong><?php echo t('export_user'); ?>:</strong> <?php echo htmlspecialchars($_SESSION['username']); ?></p>
         <p><strong><?php echo t('export_count'); ?>:</strong> <?php echo count($wertsachen); ?></p>
         <p><strong><?php echo t('html_format'); ?>:</strong> <?php echo t('html_format_desc'); ?></p>
@@ -217,7 +217,7 @@ header('Expires: 0');
                         <td><?php echo htmlspecialchars($item['ort_name'] ?? '-'); ?></td>
                         <td><?php echo htmlspecialchars($item['kategorie_name'] ?? '-'); ?></td>
                         <td><?php echo formatDateLocalized($item['kaufdatum']); ?></td>
-                        <td class="price"><?php echo number_format($item['preis'], 2, ',', '.'); ?> €</td>
+                        <td class="price"><?php echo vsBetrag($item['preis'], 2); ?></td>
                         <td class="notizen"><?php echo htmlspecialchars($item['notizen'] ?? ''); ?></td>
                         <td><?php echo htmlspecialchars($item['erstellt_von'] ?? '-'); ?></td>
                         <td><?php echo formatDateLocalized($item['gelistet_am'] ?? null); ?></td>
@@ -236,13 +236,13 @@ header('Expires: 0');
         <h2 style=\"margin: 0 0 10px 0; color: #2c3e50;\">💰 <?php echo t('html_summary'); ?></h2>
         <p><strong><?php echo t('html_total_count'); ?>:</strong> <?php echo count($wertsachen); ?> <?php echo t('html_items_count'); ?></p>
         <p><strong><?php echo t('html_total_value'); ?>:</strong></p>
-        <div class="summary-value"><?php echo number_format($gesamtwert, 2, ',', '.'); ?> €</div>
+        <div class="summary-value"><?php echo vsBetrag($gesamtwert, 2); ?></div>
     </div>
     
     <div class="info" style="margin-top: 30px;">
         <p style="font-size: 12px; color: #666; margin: 0;">
             <?php echo t('html_footer_created'); ?> | 
-            Export: <?php echo date('d.m.Y H:i:s'); ?> | 
+            Export: <?php echo vsDatum(time(), true, true); ?> | 
             <?php echo t('html_footer_text'); ?>
         </p>
     </div>

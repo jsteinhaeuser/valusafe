@@ -98,7 +98,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value"><?php echo number_format($stats['total'], 0, ',', '.'); ?></div>
+                        <div class="widget-value"><?php echo vsZahl($stats['total'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-chart-bar"></i> <?php echo t('syslog_total'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-chart-bar"></i></div>
@@ -108,7 +108,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value" style="color: var(--vs-success);"><?php echo number_format($stats['created'], 0, ',', '.'); ?></div>
+                        <div class="widget-value" style="color: var(--vs-success);"><?php echo vsZahl($stats['created'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-plus"></i> <?php echo t('action_created'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-plus"></i></div>
@@ -118,7 +118,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value" style="color: var(--vs-accent);"><?php echo number_format($stats['updated'], 0, ',', '.'); ?></div>
+                        <div class="widget-value" style="color: var(--vs-accent);"><?php echo vsZahl($stats['updated'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-pencil"></i> <?php echo t('action_updated'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-pencil"></i></div>
@@ -128,7 +128,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value" style="color: var(--vs-danger);"><?php echo number_format($stats['deleted'], 0, ',', '.'); ?></div>
+                        <div class="widget-value" style="color: var(--vs-danger);"><?php echo vsZahl($stats['deleted'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-trash"></i> <?php echo t('action_deleted'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-trash"></i></div>
@@ -138,7 +138,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value"><?php echo number_format($stats['total'], 0, ',', '.'); ?></div>
+                        <div class="widget-value"><?php echo vsZahl($stats['total'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-chart-bar"></i> <?php echo t('syslog_total_all_time'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-chart-bar"></i></div>
@@ -148,7 +148,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value" style="color: var(--vs-success);"><?php echo number_format($stats['success_24h'], 0, ',', '.'); ?></div>
+                        <div class="widget-value" style="color: var(--vs-success);"><?php echo vsZahl($stats['success_24h'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo t('syslog_success_24h'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i></div>
@@ -158,7 +158,7 @@ include 'layout/header_next_page.php';
             <div class="widget-card">
                 <div class="widget-header">
                     <div>
-                        <div class="widget-value" style="color: var(--vs-danger);"><?php echo number_format($stats['failed_24h'], 0, ',', '.'); ?></div>
+                        <div class="widget-value" style="color: var(--vs-danger);"><?php echo vsZahl($stats['failed_24h'], 0); ?></div>
                         <div class="widget-label"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo t('syslog_errors_24h'); ?></div>
                     </div>
                     <div class="widget-icon"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i></div>
@@ -227,7 +227,7 @@ include 'layout/header_next_page.php';
                             <td>
                                 <?php 
                                 $time = $activeTab === 'security' ? $log['created_at'] : $log['zeitstempel'];
-                                echo '<span title="' . date('d.m.Y H:i:s', strtotime($time)) . '">' . timeAgo($time) . '</span>';
+                                echo '<span title="' . vsDatum($time, true, true) . '">' . timeAgo($time) . '</span>';
                                 ?>
                             </td>
                             <td>

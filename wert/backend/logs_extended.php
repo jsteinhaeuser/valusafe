@@ -153,7 +153,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value"><?php echo number_format($stats['total'], 0, ',', '.'); ?></div>
+                    <div class="widget-value"><?php echo vsZahl($stats['total'], 0); ?></div>
                     <div class="widget-label"><i class="ti ti-chart-bar"></i> <?php echo t('syslog_total'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-chart-bar"></i></div>
@@ -164,7 +164,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value" style="color: var(--vs-success);"><?php echo number_format($stats['success'], 0, ',', '.'); ?></div>
+                    <div class="widget-value" style="color: var(--vs-success);"><?php echo vsZahl($stats['success'], 0); ?></div>
                     <div class="widget-label"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i> <?php echo t('syslog_logins_ok'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-check" style="color:var(--vs-success);"></i></div>
@@ -174,7 +174,7 @@ include 'layout/header_next_page.php';
         <div class="widget-card">
             <div class="widget-header">
                 <div>
-                    <div class="widget-value" style="color: var(--vs-danger);"><?php echo number_format($stats['failed'], 0, ',', '.'); ?></div>
+                    <div class="widget-value" style="color: var(--vs-danger);"><?php echo vsZahl($stats['failed'], 0); ?></div>
                     <div class="widget-label"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i> <?php echo t('syslog_logins_failed'); ?></div>
                 </div>
                 <div class="widget-icon"><i class="ti ti-circle-x" style="color:var(--vs-danger);"></i></div>
@@ -222,9 +222,9 @@ include 'layout/header_next_page.php';
                                 <?php 
                                 if ($source === 'db') {
                                     $time = $activeTab === 'security' ? $log['created_at'] : $log['zeitstempel'];
-                                    echo '<span title="' . date('d.m.Y H:i:s', strtotime($time)) . '">' . timeAgo($time) . '</span>';
+                                    echo '<span title="' . vsDatum($time, true, true) . '">' . timeAgo($time) . '</span>';
                                 } else {
-                                    echo date('d.m.Y H:i:s', strtotime($log['timestamp']));
+                                    echo vsDatum($log['timestamp'], true, true);
                                 }
                                 ?>
                             </td>
