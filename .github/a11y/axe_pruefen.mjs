@@ -70,7 +70,9 @@ if (process.argv.includes('--zusammenfassung')) {
   if (mit.length) {
     console.log('| Theme | Sprache | Breite | Seite | Befund |\n|---|---|---|---|---|');
     for (const z of mit) {
-      const b = z.befunde.map((x) => `${x.regel} (${x.stellen}): ${x.beispiel}`.replace(/\|/g, '\\|')).join('<br>');
+      // Erst Backslash, dann | maskieren - sonst wird aus \| im Befund ein
+      // Spaltenende (CodeQL js/incomplete-sanitization, 08.12.2026)
+      const b = z.befunde.map((x) => `${x.regel} (${x.stellen}): ${x.beispiel}`.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')).join('<br>');
       console.log(`| ${z.theme} | ${z.sprache} | ${z.breite} | ${z.seite} | ${b} |`);
     }
   }

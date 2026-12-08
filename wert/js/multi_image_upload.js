@@ -297,7 +297,7 @@ class MultiImageUpload {
         // Prüfe Limit
         const remaining = this.maxImages - this.images.length;
         if (remaining <= 0) {
-            this.showError(_miuE(_miuT('js_img_max', 'Maximum von %s Bildern erreicht', this.maxImages)));
+            this.showError(_miuT('js_img_max', 'Maximum von %s Bildern erreicht', this.maxImages));
             return;
         }
 
@@ -363,8 +363,8 @@ class MultiImageUpload {
         if (done > 0 && navigator.vibrate) navigator.vibrate(50);
 
         if (errors.length > 0) {
-            // Fehlertexte koennen den Dateinamen enthalten - maskieren
-            this.showError(errors.map(_miuE).join('<br>'));
+            // Fehlertexte koennen den Dateinamen enthalten - showError setzt sie als Text
+            this.showError(errors);
         }
 
         setTimeout(() => this.hideProgress(), errors.length > 0 ? 4000 : 1500);
@@ -442,10 +442,10 @@ class MultiImageUpload {
                 }
                 if (navigator.vibrate) navigator.vibrate(30);
             } else {
-                this.showError(_miuE(data.error || _miuT('js_img_delete_failed', 'Löschen fehlgeschlagen')));
+                this.showError(data.error || _miuT('js_img_delete_failed', 'Löschen fehlgeschlagen'));
             }
         } catch (err) {
-            this.showError(_miuE(_miuT('js_error_prefix', 'Fehler: %s', err.message)));
+            this.showError(_miuT('js_error_prefix', 'Fehler: %s', err.message));
         }
     }
 
@@ -464,7 +464,7 @@ class MultiImageUpload {
         try {
             blob = await window.vsBildZuschnitt.oeffnen(img.url);
         } catch (err) {
-            this.showError(_miuE(_miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', err.message)));
+            this.showError(_miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', err.message));
             return;
         }
         if (!blob) return;   // abgebrochen
@@ -489,10 +489,10 @@ class MultiImageUpload {
                 const knopf = document.querySelector('.image-gallery-item[data-id="' + imageId + '"] .crop-btn');
                 if (knopf) knopf.focus();
             } else {
-                this.showError(_miuE(data.error || _miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', '')));
+                this.showError(data.error || _miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', ''));
             }
         } catch (err) {
-            this.showError(_miuE(_miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', err.message)));
+            this.showError(_miuT('js_crop_failed', 'Zuschnitt fehlgeschlagen: %s', err.message));
         } finally {
             setTimeout(() => this.hideProgress(), 1200);
         }
@@ -523,10 +523,10 @@ class MultiImageUpload {
                 this.renderGallery();
                 if (navigator.vibrate) navigator.vibrate(30);
             } else {
-                this.showError(_miuE(data.error || _miuT('js_img_primary_failed', 'Hauptbild konnte nicht gesetzt werden')));
+                this.showError(data.error || _miuT('js_img_primary_failed', 'Hauptbild konnte nicht gesetzt werden'));
             }
         } catch (err) {
-            this.showError(_miuE(_miuT('js_error_prefix', 'Fehler: %s', err.message)));
+            this.showError(_miuT('js_error_prefix', 'Fehler: %s', err.message));
         }
     }
     
@@ -696,8 +696,16 @@ class MultiImageUpload {
     }
     
     showError(message) {
+        // Text statt HTML (CodeQL js/xss-through-dom, 08.12.2026): bisher
+        // el.innerHTML = message, die Aufrufer maskierten mit _miuE. Jetzt
+        // nimmt showError reinen Text oder eine Liste von Zeilen.
         const el = document.getElementById('uploadErrors');
-        el.innerHTML = message;
+        const zeilen = Array.isArray(message) ? message : [message];
+        el.textContent = '';
+        zeilen.forEach((z, i) => {
+            if (i > 0) el.appendChild(document.createElement('br'));
+            el.appendChild(document.createTextNode(String(z)));
+        });
         el.style.display = 'block';
     }
     
