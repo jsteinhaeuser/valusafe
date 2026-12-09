@@ -74,6 +74,14 @@ RUN mkdir -p \
 # steht in der .dockerignore im Projektwurzelverzeichnis.
 COPY --chown=www-data:www-data wert/ /var/www/html/
 
+# Schutzdateien fuer upload/ und documents/ (4.9.11). Im Betrieb liegt dort ein
+# Volume oder ein Ordner der NAS und verdeckt, was im Image steht; der
+# Entrypoint kopiert sie deshalb bei jedem Start von hier hinein. Quelle ist
+# dieselbe .htaccess wie auf einem Webspace (Ausnahme in der .dockerignore).
+RUN mkdir -p /usr/local/share/valusafe \
+    && cp /var/www/html/upload/.htaccess    /usr/local/share/valusafe/upload.htaccess \
+    && cp /var/www/html/documents/.htaccess /usr/local/share/valusafe/documents.htaccess
+
 # ── Entrypoint ────────────────────────────────────────────────────────────────
 COPY docker/docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

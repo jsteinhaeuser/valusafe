@@ -50,6 +50,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Die Synology-Fassung (seit 4.9.11) nur auf Gueltigkeit: gleiche
+      # Variablen, Pfade relativ zu docker/synology. Gestartet wird sie hier
+      # nicht - sie unterscheidet sich nur in den Ordnern.
+      - name: Synology-Compose pruefen
+        working-directory: docker/synology
+        env:
+          DB_PASS: ci-db-pass
+          DB_ROOT_PASS: ci-root-pass
+        run: docker compose config -q
+
       - name: Mit MariaDB starten
         working-directory: docker
         env:
@@ -77,6 +87,17 @@ jobs:
             echo "$c $p"
             case "$c" in 403|404) ;; *) exit 1 ;; esac
           done
+          # Dateien IN den Ordnern (4.9.11): ein Beleg nur ueber
+          # download_document.php, in upload/ kein PHP. Bis 4.9.10 fehlten
+          # die .htaccess im Container - /documents/ allein (403 wegen
+          # -Indexes) hatte das nicht gezeigt.
+          docker compose exec -T app sh -c 'echo beleg > /var/www/html/documents/ci_probe.pdf; echo "<?php echo 1+1;" > /var/www/html/upload/ci_probe.php'
+          for p in /documents/ci_probe.pdf /upload/ci_probe.php; do
+            c="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$p")"
+            echo "$c $p"
+            case "$c" in 403|404) ;; *) exit 1 ;; esac
+          done
+          docker compose exec -T app rm -f /var/www/html/documents/ci_probe.pdf /var/www/html/upload/ci_probe.php
 
       # Barrierefreiheit (seit 4.9.9): axe-core 4.14.1 mit den Regeln fuer
       # WCAG 2.0/2.1/2.2 A und AA, angemeldet mit dem CI-Konto, auf

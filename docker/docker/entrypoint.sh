@@ -353,6 +353,22 @@ HTACCESS
 done
 echo "[Entrypoint] backups/ und logs/ fuer das Web gesperrt."
 
+# ── upload/ und documents/ absichern (4.9.11) ─────────────────────────────────
+# Bis 4.9.10 fehlten beide .htaccess im Container (die .dockerignore schloss
+# die Ordner ganz aus): documents/ war ohne download_document.php abrufbar, in
+# upload/ haette Apache PHP ausgefuehrt. Quelle: die .htaccess aus wert/, vom
+# Dockerfile unter /usr/local/share/valusafe abgelegt. Bei jedem Start, damit
+# auch bestehende Volumes und Ordner auf einer NAS sie bekommen.
+for d in upload documents; do
+    mkdir -p "/var/www/html/$d"
+    if [ -f "/usr/local/share/valusafe/$d.htaccess" ]; then
+        cp -f "/usr/local/share/valusafe/$d.htaccess" "/var/www/html/$d/.htaccess"
+    else
+        echo "[Entrypoint] WARNUNG: Schutzdatei fuer $d/ fehlt im Image."
+    fi
+done
+echo "[Entrypoint] upload/ und documents/ abgesichert."
+
 # ── Verzeichnis-Berechtigungen ────────────────────────────────────────────────
 chown -R www-data:www-data \
     /var/www/html/upload \

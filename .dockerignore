@@ -17,6 +17,13 @@ wert/upload/
 wert/documents/
 wert/backups/
 wert/logs/
+# Ausnahme (4.9.11): die Schutzdateien beider Ordner. Das Dockerfile legt sie
+# unter /usr/local/share/valusafe ab, der Entrypoint schreibt sie bei jedem
+# Start in die eingebundenen Ordner - ein Volume oder Ordner verdeckt sonst,
+# was im Image laege. Ohne sie waere documents/ direkt abrufbar und in upload/
+# liefe PHP.
+!wert/upload/.htaccess
+!wert/documents/.htaccess
 
 # ── Entwicklungs- und Werkzeugdateien ────────────────────────────────────────
 .git/

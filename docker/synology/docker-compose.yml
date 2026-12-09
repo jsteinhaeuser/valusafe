@@ -1,0 +1,77 @@
+# ValuSafe auf einer Synology (Container Manager, DSM 7.2 und neuer) - seit 4.9.11
+#
+# Unterschied zu ../docker-compose.yml: Die Daten liegen in sichtbaren Ordnern
+# statt in Docker-Volumes. Volumes liegen unter /volume1/@docker/volumes; die
+# File Station zeigt sie nicht, Hyper Backup kann sie nicht auswaehlen. So
+# landen Bilder, Belege, Sicherungen und Datenbank in docker/valusafe/daten/
+# und werden mit gesichert. Ohne phpMyAdmin.
+#
+# Ablage (Anleitung "ValuSafe auf einer Synology"):
+#   docker/valusafe/              Inhalt des Quellcode-ZIPs von GitHub
+#   docker/valusafe/daten/        datenbank, bilder, dokumente, sicherungen,
+#                                 protokolle - vorher in der File Station anlegen
+#   docker/valusafe/docker/synology/   Projektordner im Container Manager,
+#                                 hier liegen diese Datei und die .env
+#
+# Alle Pfade sind relativ zu diesem Ordner. Beim Release mitpflegen: bis auf
+# die Pfade und phpMyAdmin gleich wie ../docker-compose.yml.
+name: valusafe
+
+services:
+
+  app:
+    # Feste Version statt "latest" in der .env: VALUSAFE_IMAGE=ghcr.io/jsteinhaeuser/valusafe:4.9.11
+    image: ${VALUSAFE_IMAGE:-ghcr.io/jsteinhaeuser/valusafe:latest}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-wertsachen}
+      DB_USER: ${DB_USER:-wertsachen}
+      DB_PASS: ${DB_PASS:?DB_PASS ist leer. Bitte in der .env ein Datenbank-Passwort setzen.}
+      APP_NAME: ${APP_NAME:-ValuSafe}
+      APP_URL: ${APP_URL:-}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASS: ${ADMIN_PASS:-}
+      BACKUP_TOKEN: ${BACKUP_TOKEN:-}
+    volumes:
+      # Der Entrypoint setzt die Rechte (www-data) und die Schutzdateien
+      # (.htaccess) bei jedem Start selbst.
+      - ../../daten/bilder:/var/www/html/upload
+      - ../../daten/dokumente:/var/www/html/documents
+      - ../../daten/sicherungen:/var/www/html/backups
+      - ../../daten/protokolle:/var/www/html/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - wertsachen_net
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?DB_ROOT_PASS ist leer. Bitte in der .env ein Root-Passwort setzen.}
+      MYSQL_DATABASE: ${DB_NAME:-wertsachen}
+      MYSQL_USER: ${DB_USER:-wertsachen}
+      MYSQL_PASSWORD: ${DB_PASS:?DB_PASS ist leer. Bitte in der .env ein Datenbank-Passwort setzen.}
+    volumes:
+      # Eine laufende Datenbank wird als Dateikopie nicht immer sauber
+      # gesichert - dafuer gibt es zusaetzlich Admin > Backup bzw.
+      # cron_backup.php (landet in daten/sicherungen).
+      - ../../daten/datenbank:/var/lib/mysql
+      - ../../install/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      # Erster Start auf einer Synology mit btrfs: gemessen 125 Sekunden.
+      start_period: 300s
+    networks:
+      - wertsachen_net
+
+networks:
+  wertsachen_net:
+    driver: bridge
