@@ -122,7 +122,11 @@ $timeout_msg = isset($_GET['timeout']) ? t('login_session_expired') : '';
 
 // App-Name und Tagline aus config.php (mit Fallback)
 $appName    = defined('APP_NAME')    ? APP_NAME    : 'ValuSafe';
-$appTagline = defined('APP_TAGLINE') ? APP_TAGLINE : t('login_tagline');
+// Setup und Docker schrieben bis 4.9.10 den deutschen Standardtext fest in die
+// config.php - dann sahen auch englische Benutzer ihn. Der alte Standardtext gilt
+// deshalb als "nicht gesetzt" und kommt je Sprache aus lang/ (4.9.11).
+$appTagline = (defined('APP_TAGLINE') && APP_TAGLINE !== 'Inventarverwaltung für Wertgegenstände')
+    ? APP_TAGLINE : t('login_tagline');
 $loginLang  = in_array($_SESSION['lang'] ?? '', VS_SPRACHEN, true) ? $_SESSION['lang'] : 'de';
 ?>
 <!DOCTYPE html>

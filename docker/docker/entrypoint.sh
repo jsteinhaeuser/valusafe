@@ -121,7 +121,7 @@ define('DB_PASS',    '${DB_PASS}');
 define('DB_CHARSET', 'utf8mb4');
 
 define('APP_NAME',    '${APP_NAME:-ValuSafe}');
-define('APP_TAGLINE', 'Inventarverwaltung für Wertgegenstände');
+// APP_TAGLINE fehlt mit Absicht: der Untertitel kommt je Sprache aus lang/ (4.9.11)
 
 // Ohne diese Konstante liefert isSuperAdmin() immer false und die
 // Benutzerverwaltung unter backend/users.php ist fuer niemanden erreichbar.

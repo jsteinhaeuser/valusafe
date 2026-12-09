@@ -29,6 +29,10 @@ parameters:
     # Konstanten aus config.php (entsteht erst bei der Einrichtung)
     bootstrapFiles:
         - tests/phpstan_konstanten.php
+    # Werte, die jede Installation in config.php selbst setzt: PHPStan soll den
+    # Beispielwert aus phpstan_konstanten.php nicht als feststehend annehmen
+    dynamicConstantNames:
+        - APP_TAGLINE
     ignoreErrors:
         # config.php entsteht erst bei der Einrichtung (install/setup.php)
         -

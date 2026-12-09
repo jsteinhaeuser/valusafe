@@ -530,7 +530,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "define('DB_PASS', " . var_export($dbPass, true) . ");\n" .
                 "define('DB_CHARSET', 'utf8mb4');\n\n" .
                 "define('APP_NAME', " . var_export($instName, true) . ");\n" .
-                "define('APP_TAGLINE', 'Inventarverwaltung für Wertgegenstände');\n" .
+                "// APP_TAGLINE: eigener Untertitel fuer die Anmeldeseite (optional).\n" .
+                "// Ohne die Konstante kommt er uebersetzt aus der Sprachdatei.\n" .
                 "define('APP_LANG', " . var_export($lang, true) . ");\n" .
                 "// Feste Adresse fuer Links in Mails (Passwort-Reset), seit 4.5.2.\n" .
                 "// Nie aus dem Host-Header der Anfrage nehmen (OWASP-A07-002).\n" .
