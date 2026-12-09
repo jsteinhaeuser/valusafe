@@ -1674,6 +1674,7 @@ return [
     'svc_facts_features' => 'Bilgiler ve özellikler',
     'svc_install_guide' => 'Kurulum kılavuzu',
     'svc_in_german' => 'Almanca',
+    'svc_in_english' => 'İngilizce',   // PDF nur englisch statt in der eigenen Sprache (4.9.11)
     // Oeffentlicher Changelog (changelog_public.php, seit 4.9 / 2.7)
     'changelog_badge_new' => 'Yeni',
     'changelog_badge_fix' => 'Düzeltme',

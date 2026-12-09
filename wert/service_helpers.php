@@ -12,6 +12,8 @@
  *                       Sprachfassungen (name_en.md) erscheinen nicht einzeln.
  *   vsServiceMdDatei()  welche .md service_doc.php ausliefert: eigene Sprache,
  *                       sonst Englisch, sonst die deutsche Grunddatei.
+ *   vsServicePdfDatei() dasselbe fuer PDFs (seit 4.9.11): name_<lang>.pdf,
+ *                       sonst name_en.pdf, sonst die deutsche Grunddatei.
  */
 
 /** Aktive Oberflaechensprache (Sitzung), nur aus der Liste des Programms. */
@@ -23,10 +25,27 @@ if (!function_exists('vsServiceSprache')) {
     }
 }
 
-/** Sprachfassung einer .md? "erste_schritte_en.md" -> true */
+/** Sprachfassung einer .md oder .pdf? "erste_schritte_en.md", "FAQ_en.pdf" -> true */
 if (!function_exists('vsServiceIstSprachfassung')) {
     function vsServiceIstSprachfassung(string $dateiname): bool {
-        return (bool)preg_match('/_(en|fr|es|it|nl|pl|pt|tr|ga)\.md$/i', $dateiname);
+        return (bool)preg_match('/_(en|fr|es|it|nl|pl|pt|tr|ga)\.(md|pdf)$/i', $dateiname);
+    }
+}
+
+/**
+ * Welche PDF das Menue fuer die aktive Sprache verlinkt (nur der Dateiname):
+ * name_<lang>.pdf, fuer andere Sprachen als Deutsch dann name_en.pdf, sonst
+ * die (deutsche) Grunddatei. Seit 4.9.11 (FAQ und Facts & Features englisch).
+ */
+if (!function_exists('vsServicePdfDatei')) {
+    function vsServicePdfDatei(string $serviceDir, string $grundName, ?string $lang = null): string {
+        $lang = $lang ?? vsServiceSprache();
+        if ($lang === 'de') return $grundName;
+        $basis = substr($grundName, 0, -4);   // ohne ".pdf"
+        foreach (array_unique([$lang, 'en']) as $l) {
+            if (is_file(rtrim($serviceDir, '/') . '/' . $basis . '_' . $l . '.pdf')) return $basis . '_' . $l . '.pdf';
+        }
+        return $grundName;
     }
 }
 
@@ -82,7 +101,7 @@ if (!function_exists('vsServiceDateien')) {
         foreach ($alle as $pfad) {
             $fn  = basename($pfad);
             $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
-            if ($ext === 'md' && vsServiceIstSprachfassung($fn)) continue;
+            if (($ext === 'md' || $ext === 'pdf') && vsServiceIstSprachfassung($fn)) continue;
 
             $name  = strtolower(pathinfo($fn, PATHINFO_FILENAME));
             $key   = $schluessel[$name] ?? null;
@@ -90,11 +109,17 @@ if (!function_exists('vsServiceDateien')) {
             if (!$label || $label === $key) {
                 $label = ucwords(str_replace(['-', '_'], ' ', pathinfo($fn, PATHINFO_FILENAME)));
             }
-            // Die PDFs gibt es nur auf Deutsch - das soll man vor dem Oeffnen sehen
+            // PDF in der eigenen Sprache oder Englisch, falls vorhanden (4.9.11);
+            // sonst bleibt es die deutsche - das soll man vor dem Oeffnen sehen
+            $datei = $ext === 'pdf' ? vsServicePdfDatei($serviceDir, $fn, $lang) : $fn;
             if ($ext === 'pdf' && $lang !== 'de' && function_exists('t')) {
-                $label .= ' (' . t('svc_in_german') . ')';
+                if ($datei === $fn) {
+                    $label .= ' (' . t('svc_in_german') . ')';
+                } elseif ($lang !== 'en' && vsServiceIstSprachfassung($datei) && str_ends_with(strtolower($datei), '_en.pdf')) {
+                    $label .= ' (' . t('svc_in_english') . ')';
+                }
             }
-            $dateien[] = ['file' => $fn, 'label' => $label, 'icon' => $icon($fn, $ext), 'type' => $ext];
+            $dateien[] = ['file' => $datei, 'label' => $label, 'icon' => $icon($fn, $ext), 'type' => $ext];
         }
         return $dateien;
     }

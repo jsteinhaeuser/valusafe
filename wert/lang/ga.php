@@ -1741,6 +1741,7 @@ return [
     'svc_facts_features' => 'Fíricí agus gnéithe',
     'svc_install_guide' => 'Treoir suiteála',
     'svc_in_german' => 'i nGearmáinis',
+    'svc_in_english' => 'i mBéarla',   // PDF nur englisch statt in der eigenen Sprache (4.9.11)
     // Oeffentlicher Changelog (changelog_public.php, seit 4.9 / 2.7)
     'changelog_badge_new' => 'Nua',
     'changelog_badge_fix' => 'Ceartúchán',

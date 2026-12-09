@@ -1575,6 +1575,7 @@ return [
     'svc_facts_features' => 'Dati e funzioni',
     'svc_install_guide' => 'Guida all\'installazione',
     'svc_in_german' => 'in tedesco',
+    'svc_in_english' => 'in inglese',   // PDF nur englisch statt in der eigenen Sprache (4.9.11)
     // Oeffentlicher Changelog (changelog_public.php, seit 4.9 / 2.7)
     'changelog_badge_new' => 'Novità',
     'changelog_badge_fix' => 'Correzione',
