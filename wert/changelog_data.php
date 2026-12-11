@@ -2,7 +2,7 @@
 /**
  * changelog_data.php — Auslieferungsfassung
  *
- * Erzeugt am 08.12.2026 16:14 von bin/changelog_export.php.
+ * Erzeugt am 11.12.2026 10:21 von bin/changelog_export.php.
  * NICHT von Hand aendern — Aenderungen gehoeren in die Projektchronik,
  * aus der diese Datei bei jedem Paketbau neu entsteht.
  *
@@ -12,6 +12,36 @@
  */
 
 return [
+    [
+        'version' => '4.9.11',
+        'date' => '2026-12-11',
+        'entries' => [
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Docker: Im Container fehlten die Schutzdateien der Ordner für Bilder und Belege. Belege waren dadurch nicht nur über ValuSafe, sondern auch direkt über ihre Adresse abrufbar – die Dateinamen sind zufällig und nicht zu erraten, wer sie nicht kennt, kam also nicht heran. Der Container legt die Schutzdateien jetzt bei jedem Start an, auch in bestehenden Installationen. Installationen auf einem Webspace haben die Schutzdateien seit 4.9.1.',
+                'text_en' => 'Docker: the protection files of the folders for images and receipts were missing in the container. Receipts could therefore be retrieved not only through ValuSafe but also directly by their address – the file names are random and cannot be guessed, so nobody who did not know them could get at them. The container now writes the protection files at every start, including existing installations. Installations on web space have had the protection files since 4.9.1.'
+            ],
+            [
+                'type' => 'feature',
+                'public' => true,
+                'text' => 'Docker: eigene Compose-Datei für Synology (docker/synology/docker-compose.yml). Bilder, Belege, Sicherungen und Datenbank liegen dort in sichtbaren Ordnern, die File Station und Hyper Backup erfassen.',
+                'text_en' => 'Docker: a separate compose file for Synology (docker/synology/docker-compose.yml). Images, receipts, backups and the database live in visible folders that File Station and Hyper Backup can reach.'
+            ],
+            [
+                'type' => 'fix',
+                'public' => true,
+                'text' => 'Die Anmeldeseite zeigt den Untertitel „Inventarverwaltung für Wertgegenstände“ jetzt in der eingestellten Sprache. Bisher stand er bei allen Sprachen auf Deutsch, weil die Einrichtung ihn fest in die Konfiguration geschrieben hat. Ein selbst eingetragener Untertitel bleibt unverändert.',
+                'text_en' => 'The sign-in page now shows its subtitle “Inventory management for valuables” in the selected language. Until now it appeared in German for every language, because the setup wrote it into the configuration. A subtitle you entered yourself stays as it is.'
+            ],
+            [
+                'type' => 'feature',
+                'public' => true,
+                'text' => 'Die FAQ und Facts & Features gibt es jetzt auch auf Englisch. Unter „Hilfe & Informationen“ öffnet ValuSafe bei englischer Oberfläche die englische Fassung; bei anderen Sprachen ebenfalls, mit dem Hinweis, dass sie englisch ist. Die beiden Benutzerhandbücher sind weiterhin nur auf Deutsch.',
+                'text_en' => 'The FAQ and Facts & Features are now also available in English. Under “Help & information”, ValuSafe opens the English version when the interface is in English; for other languages too, with a note that it is in English. The two user manuals are still available in German only.'
+            ]
+        ]
+    ],
     [
         'version' => '4.9.10',
         'date' => '2026-12-08',
@@ -87,24 +117,6 @@ return [
                 'public' => true,
                 'text' => 'Barrierefreiheit: Jede Seite hat jetzt genau eine Hauptüberschrift mit dem Seitentitel, und die Überschriften darunter folgen ohne Sprünge aufeinander – in der Verwaltung, im Dashboard, in den Einstellungen und auf den übrigen Seiten. Wer mit einem Screenreader arbeitet, kann so über die Überschriften gezielt durch eine Seite springen. Am Aussehen ändert sich nichts.',
                 'text_en' => 'Accessibility: every page now has exactly one main heading with the page title, and the headings below it follow on without skipping levels – in the admin area, on the dashboard, in the settings and on the other pages. Screen reader users can thus jump through a page by its headings. Nothing changes in how the pages look.'
-            ]
-        ]
-    ],
-    [
-        'version' => '4.9.6',
-        'date' => '2026-11-29',
-        'entries' => [
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Sicherheit: Die Seiten Aktivitäts-Log und System-Logs übernahmen Filterangaben aus der Adresse ungeprüft in die Seite. Über einen präparierten Link ließ sich so fremdes Skript im angemeldeten Browser ausführen. Die Angaben werden jetzt geprüft und sicher ausgegeben.',
-                'text_en' => 'Security: the activity log and system log pages copied filter values from the address into the page without checking them. A crafted link could thereby run foreign script in the signed-in browser. The values are now checked and safely escaped.'
-            ],
-            [
-                'type' => 'fix',
-                'public' => true,
-                'text' => 'Handy: Auf schmalen Bildschirmen (etwa 320 bis 390 Pixel) ragte die obere Leiste über den Rand hinaus, der Export-Knopf war abgeschnitten. Name und Versionsnummer werden dort jetzt wie vorgesehen ausgeblendet, Suche, Profil und Export passen wieder in die Zeile. (Die Änderung am Knopf „Schnellerfassung“ in 4.9.5 betraf diese Leiste nicht – der Knopf ist auf dem Handy ohnehin ausgeblendet.)',
-                'text_en' => 'Phone: on narrow screens (around 320 to 390 pixels) the top bar ran past the edge and the export button was cut off. Name and version number are now hidden there as intended, so search, profile and export fit on one line again. (The change to the “Quick entry” button in 4.9.5 did not affect this bar – the button is hidden on phones anyway.)'
             ],
             [
                 'type' => 'feature',

@@ -2,7 +2,31 @@ ValuSafe — Changelog
 ====================
 
 Alle Änderungen, die Anwenderinnen und Anwender betreffen.
-Erzeugt am 08.12.2026 aus der Projektchronik.
+Erzeugt am 11.12.2026 aus der Projektchronik.
+
+Version 4.9.11   11.12.2026
+---------------------------
+  [Fix] Docker: Im Container fehlten die Schutzdateien der Ordner für Bilder
+        und Belege. Belege waren dadurch nicht nur über ValuSafe, sondern
+        auch direkt über ihre Adresse abrufbar – die Dateinamen sind
+        zufällig und nicht zu erraten, wer sie nicht kennt, kam also nicht
+        heran. Der Container legt die Schutzdateien jetzt bei jedem Start an,
+        auch in bestehenden Installationen. Installationen auf einem Webspace
+        haben die Schutzdateien seit 4.9.1.
+  [Neu] Docker: eigene Compose-Datei für Synology
+        (docker/synology/docker-compose.yml). Bilder, Belege, Sicherungen und
+        Datenbank liegen dort in sichtbaren Ordnern, die File Station und
+        Hyper Backup erfassen.
+  [Fix] Die Anmeldeseite zeigt den Untertitel „Inventarverwaltung für
+        Wertgegenstände“ jetzt in der eingestellten Sprache. Bisher stand
+        er bei allen Sprachen auf Deutsch, weil die Einrichtung ihn fest in
+        die Konfiguration geschrieben hat. Ein selbst eingetragener Untertitel
+        bleibt unverändert.
+  [Neu] Die FAQ und Facts & Features gibt es jetzt auch auf Englisch. Unter
+        „Hilfe & Informationen“ öffnet ValuSafe bei englischer
+        Oberfläche die englische Fassung; bei anderen Sprachen ebenfalls, mit
+        dem Hinweis, dass sie englisch ist. Die beiden Benutzerhandbücher
+        sind weiterhin nur auf Deutsch.
 
 Version 4.9.10   08.12.2026
 ---------------------------

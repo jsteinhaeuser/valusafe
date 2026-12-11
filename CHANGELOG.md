@@ -1,8 +1,15 @@
 # Changelog
 
-All changes that affect users. Generated from the project history on 2026-12-08.
+All changes that affect users. Generated from the project history on 2026-12-11.
 
 Earlier versions (before 4.3.28) are documented in German only: [changelog_vollstaendig.txt](changelog_vollstaendig.txt).
+
+## 4.9.11 — 2026-12-11
+
+- **Fixed:** Docker: the protection files of the folders for images and receipts were missing in the container. Receipts could therefore be retrieved not only through ValuSafe but also directly by their address – the file names are random and cannot be guessed, so nobody who did not know them could get at them. The container now writes the protection files at every start, including existing installations. Installations on web space have had the protection files since 4.9.1.
+- **New:** Docker: a separate compose file for Synology (docker/synology/docker-compose.yml). Images, receipts, backups and the database live in visible folders that File Station and Hyper Backup can reach.
+- **Fixed:** The sign-in page now shows its subtitle “Inventory management for valuables” in the selected language. Until now it appeared in German for every language, because the setup wrote it into the configuration. A subtitle you entered yourself stays as it is.
+- **New:** The FAQ and Facts & Features are now also available in English. Under “Help & information”, ValuSafe opens the English version when the interface is in English; for other languages too, with a note that it is in English. The two user manuals are still available in German only.
 
 ## 4.9.10 — 2026-12-08
 
